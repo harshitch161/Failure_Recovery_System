@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RescueAI Explained: From Zero to Expert</title>
+<style>
+@page { size: A4; margin: 13mm 14mm 15mm 14mm;
+  @bottom-center { content: counter(page); font: 9pt 'Segoe UI', sans-serif; color: #8a94a6; } }
+@page :first { margin: 0; @bottom-center { content: none; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root {
+  --ink: #18202f; --muted: #5d6779; --line: #e3e7ee; --soft: #f5f7fb;
+  --blue: #3355d6; --blue-bg: #eaf0ff; --green: #148a4f; --green-bg: #e4f6ec;
+  --amber: #a15c00; --amber-bg: #fff2dc; --red: #c0352b; --red-bg: #fdeceb;
+  --purple: #6b3fd1; --purple-bg: #f0eafe; --teal: #0e7c86; --teal-bg: #e0f5f6;
+  --pink: #b8336a; --pink-bg: #fde8f1; --gray-bg: #eef1f5;
+}
+body { margin: 0; font: 9.8pt/1.48 'Segoe UI', 'Inter', system-ui, sans-serif; color: var(--ink); }
+h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 3mm; letter-spacing: -0.02em; }
+h2 { font-size: 13pt; margin: 5mm 0 2mm; color: var(--ink); }
+h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 2.6mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+code { font-family: 'Cascadia Code', Consolas, monospace; font-size: 9pt; background: var(--soft); border: 1px solid var(--line); padding: 0 1.2mm; border-radius: 3px; }
+pre { font-family: 'Cascadia Code', Consolas, monospace; font-size: 8.6pt; line-height: 1.45; background: #111827; color: #e5e9f0; padding: 4mm 5mm; border-radius: 3mm; white-space: pre-wrap; margin: 0 0 4mm; break-inside: avoid; }
+pre .c { color: #8b95a7; } pre .k { color: #8fb4ff; } pre .s { color: #a5e3b1; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.4pt; break-inside: auto; }
+th { text-align: left; background: var(--soft); color: var(--muted); font-size: 8.4pt; text-transform: uppercase; letter-spacing: .04em; padding: 2mm 2.5mm; border-bottom: 1.5px solid var(--line); }
+td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+.chapter { break-before: page; }
+.kicker { font-size: 9pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 1mm; }
+.lead { font-size: 11pt; color: var(--muted); margin-bottom: 4mm; }
+.muted { color: var(--muted); }
+.small { font-size: 9pt; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm; margin-bottom: 4mm; }
+.card { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; background: #fff; break-inside: avoid; }
+.card h4 { margin: 0 0 1.5mm; font-size: 10.5pt; display: flex; align-items: center; gap: 2mm; }
+.card p:last-child { margin-bottom: 0; }
+.emoji { font-size: 15pt; line-height: 1; }
+.tone-blue { background: var(--blue-bg); border-color: #c9d6ff; }
+.tone-green { background: var(--green-bg); border-color: #bfe8cf; }
+.tone-amber { background: var(--amber-bg); border-color: #f5d9a8; }
+.tone-red { background: var(--red-bg); border-color: #f4c3be; }
+.tone-purple { background: var(--purple-bg); border-color: #d9ccfa; }
+.tone-teal { background: var(--teal-bg); border-color: #b9e5e8; }
+.tone-pink { background: var(--pink-bg); border-color: #f3c3d8; }
+.tone-gray { background: var(--gray-bg); }
+.callout { border-left: 4px solid var(--blue); background: var(--blue-bg); padding: 3mm 4mm; border-radius: 0 2.5mm 2.5mm 0; margin: 0 0 4mm; break-inside: avoid; }
+.callout.baby { border-color: #e48bb3; background: var(--pink-bg); }
+.callout.warn { border-color: var(--amber); background: var(--amber-bg); }
+.callout.good { border-color: var(--green); background: var(--green-bg); }
+.callout.bad { border-color: var(--red); background: var(--red-bg); }
+.callout b.t { display: block; margin-bottom: 1mm; }
+.pill { display: inline-block; padding: .3mm 2.3mm; border-radius: 99px; font-size: 8.4pt; font-weight: 650; white-space: nowrap; }
+.p-pending { background: var(--gray-bg); color: #3d4657; } .p-queued { background: #e3e8f2; color: #3d4657; }
+.p-running { background: var(--blue-bg); color: var(--blue); } .p-retry { background: var(--amber-bg); color: var(--amber); }
+.p-ok { background: var(--green-bg); color: var(--green); } .p-bad { background: var(--red-bg); color: var(--red); }
+.p-cancel { background: #f1f1f1; color: #777; } .p-purple { background: var(--purple-bg); color: var(--purple); }
+/* flow diagram */
+.flow { display: flex; align-items: stretch; gap: 0; margin: 2mm 0 5mm; break-inside: avoid; }
+.flow .node { flex: 1; text-align: center; border-radius: 3mm; padding: 3mm 2mm; border: 1.5px solid; font-size: 8.8pt; }
+.flow .node b { display: block; font-size: 9.6pt; margin: 1mm 0 .5mm; }
+.flow .node .emoji { font-size: 17pt; }
+.flow .arrow { width: 7mm; display: flex; align-items: center; justify-content: center; color: #9aa3b5; font-size: 14pt; }
+/* steps */
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 4mm; }
+.steps > li { counter-increment: s; position: relative; padding: 2.4mm 3mm 2.4mm 12mm; margin-bottom: 2mm; border: 1px solid var(--line); border-radius: 2.5mm; break-inside: avoid; background: #fff; }
+.steps > li::before { content: counter(s); position: absolute; left: 3mm; top: 2.4mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+.steps > li b.h { display: block; }
+/* toc */
+.toc { columns: 2; column-gap: 8mm; }
+.toc div { break-inside: avoid; display: flex; gap: 3mm; padding: 1.6mm 0; border-bottom: 1px dashed var(--line); }
+.toc span.n { color: var(--blue); font-weight: 700; width: 7mm; }
+.level { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: .3mm 1.8mm; border-radius: 99px; margin-left: 2mm; vertical-align: middle; }
+.lv1 { background: var(--green-bg); color: var(--green); } .lv2 { background: var(--amber-bg); color: var(--amber); } .lv3 { background: var(--red-bg); color: var(--red); }
+/* cover */
+.cover { height: 297mm; padding: 28mm 22mm; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(1200px 600px at 85% -10%, #5b7cff 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #7a43e0 0%, transparent 55%), #121a33; }
+.cover .brand { display: flex; align-items: center; gap: 4mm; font-weight: 700; font-size: 15pt; letter-spacing: .02em; }
+.cover .mark { width: 13mm; height: 13mm; border-radius: 3.5mm; background: #fff; color: #3355d6; display: flex; align-items: center; justify-content: center; font-size: 20pt; font-weight: 800; }
+.cover h1 { font-size: 40pt; margin: 48mm 0 5mm; color: #fff; line-height: 1.05; }
+.cover .sub { font-size: 15pt; color: #c9d3f5; max-width: 150mm; }
+.cover .chips { margin-top: 12mm; display: flex; flex-wrap: wrap; gap: 2.5mm; }
+.cover .chips span { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); border-radius: 99px; padding: 1.2mm 4mm; font-size: 10pt; }
+.cover .foot { position: absolute; bottom: 22mm; left: 22mm; right: 22mm; display: flex; justify-content: space-between; color: #aab6de; font-size: 10pt; border-top: 1px solid rgba(255,255,255,.2); padding-top: 5mm; }
+.cover .ladder { margin-top: 14mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; max-width: 165mm; }
+.cover .ladder div { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); border-radius: 3mm; padding: 4mm; font-size: 9.5pt; color: #d6def7; }
+.cover .ladder b { display: block; color: #fff; font-size: 11pt; margin-bottom: 1mm; }
+svg text { font-family: 'Segoe UI', sans-serif; }
+.figure { margin: 2mm 0 5mm; break-inside: avoid; text-align: center; }
+.figure .cap { font-size: 8.6pt; color: var(--muted); margin-top: 1.5mm; }
+.kv { display: grid; grid-template-columns: 38mm 1fr; gap: 1.6mm 4mm; font-size: 9.6pt; margin-bottom: 4mm; }
+.kv dt { font-weight: 650; } .kv dd { margin: 0; }
+.qa { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 3mm; break-inside: avoid; }
+.qa .q { font-weight: 700; margin-bottom: 1mm; } .qa .q::before { content: 'Q  '; color: var(--blue); }
+.qa .a::before { content: 'A  '; color: var(--green); font-weight: 700; }
+.keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="brand"><div class="mark">R</div> RescueAI</div>
+  <h1>RescueAI,<br>explained like you're five.</h1>
+  <div class="sub">An illustrated, step-by-step guide to how a background-job platform runs work, notices failures, recovers safely, and uses AI to explain what went wrong. Everything from "what is a job?" up to the details you'd discuss in an interview.</div>
+  <div class="ladder">
+    <div><b>🍼 Part 1 · Basics</b>What the app does, who the "characters" are, and the life of one job.</div>
+    <div><b>🧩 Part 2 · How it works</b>States, failures, retries, crashes, duplicates, the outbox, AI.</div>
+    <div><b>🚀 Part 3 · Advanced</b>Database, API, metrics, tests, failure scenarios, interview prep.</div>
+  </div>
+  <div class="chips"><span>Python 3.12</span><span>FastAPI</span><span>PostgreSQL</span><span>Redis</span><span>Celery</span><span>OpenAI</span><span>React + TypeScript</span><span>Docker</span></div>
+  <div class="foot"><span>RescueAI · Project guide</span><span>Version 0.1 · December 2026</span></div>
+</section>
+
+<!-- ============================== TOC ============================== -->
+<section class="chapter">
+  <div class="kicker">Before we start</div>
+  <h1>What's inside</h1>
+  <p class="lead">Read it front to back the first time. Each chapter builds on the one before. The coloured tag shows how hard it is.</p>
+  <div class="toc">
+    <div><span class="n">1</span>The big idea: a restaurant kitchen <span class="level lv1">easy</span></div>
+    <div><span class="n">2</span>Meet the characters <span class="level lv1">easy</span></div>
+    <div><span class="n">3</span>The life of one job (happy path) <span class="level lv1">easy</span></div>
+    <div><span class="n">4</span>Job states: the traffic lights <span class="level lv1">easy</span></div>
+    <div><span class="n">5</span>When things go wrong <span class="level lv2">medium</span></div>
+    <div><span class="n">6</span>Retries, backoff and jitter <span class="level lv2">medium</span></div>
+    <div><span class="n">7</span>Crashes, heartbeats and the sweeper <span class="level lv2">medium</span></div>
+    <div><span class="n">8</span>Never doing work twice <span class="level lv3">advanced</span></div>
+    <div><span class="n">9</span>The transactional outbox <span class="level lv3">advanced</span></div>
+    <div><span class="n">10</span>The AI doctor <span class="level lv2">medium</span></div>
+    <div><span class="n">11</span>Humans in the loop: retry, cancel, auth <span class="level lv2">medium</span></div>
+    <div><span class="n">12</span>A tour of the database <span class="level lv3">advanced</span></div>
+    <div><span class="n">13</span>The API, endpoint by endpoint <span class="level lv2">medium</span></div>
+    <div><span class="n">14</span>Metrics and the dashboard <span class="level lv2">medium</span></div>
+    <div><span class="n">15</span>Security and safety <span class="level lv3">advanced</span></div>
+    <div><span class="n">16</span>Where the code lives <span class="level lv2">medium</span></div>
+    <div><span class="n">17</span>Running it yourself <span class="level lv1">easy</span></div>
+    <div><span class="n">18</span>How we know it works: testing <span class="level lv3">advanced</span></div>
+    <div><span class="n">19</span>Every failure scenario, in one table <span class="level lv3">advanced</span></div>
+    <div><span class="n">20</span>Limits and honest caveats <span class="level lv2">medium</span></div>
+    <div><span class="n">21</span>Glossary <span class="level lv1">easy</span></div>
+    <div><span class="n">22</span>Interview cheat-sheet <span class="level lv3">advanced</span></div>
+  </div>
+  <div class="callout baby" style="margin-top:8mm"><b class="t">🍼 How to read the pink boxes</b>Pink boxes are the "explain it like I'm a baby" version. If a paragraph feels hard, read the pink box first, then come back.</div>
+  <div class="callout"><b class="t">💡 Blue boxes</b>are key ideas worth remembering.</div>
+  <div class="callout warn"><b class="t">⚠️ Amber boxes</b>are traps: things that go wrong in real systems.</div>
+</section>
+
+<!-- ============================== CH 1 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 1 · Chapter 1</div>
+  <h1>The big idea: a restaurant kitchen</h1>
+  <p class="lead">RescueAI is a system that runs <b>jobs</b> (small pieces of work) in the background, notices when they fail, tries again safely, and asks an AI to explain why they failed.</p>
+
+  <div class="callout baby"><b class="t">🍼 The baby version</b>Imagine a restaurant. Customers place <b>orders</b>. A <b>waiter</b> writes each order in a <b>notebook</b> so it is never forgotten, then puts a <b>ticket</b> on the kitchen rail. A <b>cook</b> takes a ticket and cooks. Sometimes the oven is broken, so the cook tries again a bit later. If a dish keeps failing, it goes on a "problem shelf", and a <b>food doctor</b> looks at it and writes a note saying what probably went wrong. A <b>TV screen</b> on the wall shows everything that's happening.</div>
+
+  <h2>The restaurant, mapped to RescueAI</h2>
+  <table>
+    <tr><th style="width:30%">In the restaurant…</th><th style="width:28%">In RescueAI it's…</th><th>What it really does</th></tr>
+    <tr><td>🧾 An order</td><td><b>A job</b></td><td>A unit of work: "call this API", "load this data", "make this report".</td></tr>
+    <tr><td>🤵 The waiter</td><td><b>FastAPI (the API)</b></td><td>Takes requests from people/programs, checks them, saves them.</td></tr>
+    <tr><td>📒 The order notebook</td><td><b>PostgreSQL</b></td><td>The permanent memory. If it's not in here, it didn't happen.</td></tr>
+    <tr><td>🎫 The ticket rail</td><td><b>Redis (message broker)</b></td><td>A fast "to-do" queue. Quick, but we never trust it as the only memory.</td></tr>
+    <tr><td>🏃 The expediter who pins tickets</td><td><b>The dispatcher</b></td><td>Moves work from the notebook onto the rail, schedules retries, finds stuck orders.</td></tr>
+    <tr><td>👩‍🍳 The cook</td><td><b>Celery worker</b></td><td>Actually runs the job, records every attempt.</td></tr>
+    <tr><td>🔁 "Oven broken, try again in 2 min"</td><td><b>Recovery engine</b></td><td>Fixed, predictable rules: retry or stop, how long to wait.</td></tr>
+    <tr><td>🩺 The food doctor</td><td><b>AI analysis (OpenAI)</b></td><td>Reads the failure history and <i>suggests</i> a cause and a fix. Never acts alone.</td></tr>
+    <tr><td>📺 The TV screen</td><td><b>React dashboard</b></td><td>Shows jobs, attempts, AI notes; has Retry / Cancel buttons.</td></tr>
+  </table>
+
+  <h2>Why would anyone need this?</h2>
+  <p>Real companies run thousands of background tasks: sending emails, syncing data with partners, building nightly reports. Networks hiccup, partner APIs go down, machines crash. Without a system like this, failures are <b>silent</b> (nobody notices), <b>lossy</b> (the work disappears), or <b>dangerous</b> (the same payment is sent twice). RescueAI shows how to avoid all three.</p>
+
+  <div class="grid3">
+    <div class="card tone-green"><h4><span class="emoji">✅</span> Never lose work</h4><p>Every job is saved in PostgreSQL <i>before</i> anything else happens.</p></div>
+    <div class="card tone-amber"><h4><span class="emoji">🔁</span> Recover safely</h4><p>Retry only what is worth retrying, with limits and growing waits.</p></div>
+    <div class="card tone-purple"><h4><span class="emoji">🩺</span> Explain failures</h4><p>AI writes a diagnosis; a rule-based backup covers for it when AI is down.</p></div>
+  </div>
+  <div class="callout"><b class="t">💡 The one sentence to remember</b>PostgreSQL is the <b>source of truth</b>; Redis is just a <b>fast messenger</b>; the <b>rules</b> decide what happens; the <b>AI only advises</b>.</div>
+</section>
+
+<!-- ============================== CH 2 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 1 · Chapter 2</div>
+  <h1>Meet the characters</h1>
+  <p class="lead">RescueAI runs as seven small programs ("services") inside Docker. Each has exactly one job.</p>
+
+  <div class="figure">
+  <svg viewBox="0 0 720 300" width="100%">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7d879a"/></marker></defs>
+    <g font-size="12" text-anchor="middle">
+      <rect x="10" y="115" width="110" height="64" rx="12" fill="#fde8f1" stroke="#e48bb3" stroke-width="1.5"/><text x="65" y="141" font-weight="700">Dashboard</text><text x="65" y="158" font-size="10" fill="#5d6779">React · nginx</text>
+      <rect x="170" y="115" width="110" height="64" rx="12" fill="#eaf0ff" stroke="#7f9bff" stroke-width="1.5"/><text x="225" y="141" font-weight="700">API</text><text x="225" y="158" font-size="10" fill="#5d6779">FastAPI</text>
+      <rect x="330" y="20" width="130" height="64" rx="12" fill="#e4f6ec" stroke="#5cc48c" stroke-width="1.5"/><text x="395" y="46" font-weight="700">PostgreSQL</text><text x="395" y="63" font-size="10" fill="#5d6779">source of truth</text>
+      <rect x="330" y="210" width="130" height="64" rx="12" fill="#fdeceb" stroke="#ec8c84" stroke-width="1.5"/><text x="395" y="236" font-weight="700">Redis</text><text x="395" y="253" font-size="10" fill="#5d6779">message broker</text>
+      <rect x="510" y="115" width="110" height="64" rx="12" fill="#fff2dc" stroke="#e3a94a" stroke-width="1.5"/><text x="565" y="141" font-weight="700">Dispatcher</text><text x="565" y="158" font-size="10" fill="#5d6779">outbox · sweeper</text>
+      <rect x="600" y="230" width="110" height="60" rx="12" fill="#f0eafe" stroke="#a88af0" stroke-width="1.5"/><text x="655" y="255" font-weight="700">Worker</text><text x="655" y="271" font-size="10" fill="#5d6779">Celery · runs jobs</text>
+      <rect x="600" y="10" width="110" height="60" rx="12" fill="#e0f5f6" stroke="#5bb9c0" stroke-width="1.5"/><text x="655" y="35" font-weight="700">OpenAI</text><text x="655" y="51" font-size="10" fill="#5d6779">AI diagnosis</text>
+    </g>
+    <g stroke="#7d879a" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+      <path d="M120 147 L168 147"/>
+      <path d="M280 135 L328 62"/>
+      <path d="M510 135 L462 62"/>
+      <path d="M560 180 L462 240"/>
+      <path d="M462 255 L598 262"/>
+      <path d="M640 230 L470 84"/>
+      <path d="M680 230 L668 72"/>
+    </g>
+    <g font-size="10" fill="#5d6779">
+      <text x="144" y="139" text-anchor="middle">HTTP</text>
+      <text x="292" y="95">save job</text>
+      <text x="470" y="105">read outbox</text>
+      <text x="485" y="205">publish</text>
+      <text x="515" y="275">deliver</text>
+      <text x="520" y="160">claim / record</text>
+      <text x="690" y="150">ask</text>
+    </g>
+  </svg>
+  <div class="cap">The seven services and who talks to whom. The migrate service (not shown) runs once at start-up to create the database tables.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card tone-pink"><h4><span class="emoji">📺</span> Dashboard (frontend)</h4><p>A website (React + TypeScript). Served by <b>nginx</b>, which also forwards <code>/api</code> calls to the API, so the browser only ever talks to one address.</p></div>
+    <div class="card tone-blue"><h4><span class="emoji">🤵</span> API (FastAPI)</h4><p>Receives requests like "create this job" or "retry that job". Validates input strictly, writes to PostgreSQL, answers in JSON. It <b>never runs jobs itself</b>.</p></div>
+    <div class="card tone-green"><h4><span class="emoji">📒</span> PostgreSQL</h4><p>The database. Holds jobs, every attempt, every recovery decision, AI analyses, an audit log and the "outbox". It also <b>enforces rules</b> (e.g. illegal status changes are rejected).</p></div>
+    <div class="card tone-red"><h4><span class="emoji">🎫</span> Redis</h4><p>A super-fast in-memory store used as Celery's <b>message queue</b>, plus small counters (AI budget, circuit breaker). If Redis is wiped, <b>no job is lost</b>: the truth is in PostgreSQL.</p></div>
+    <div class="card tone-amber"><h4><span class="emoji">🏃</span> Dispatcher</h4><p>A loop that runs every second: (1) publishes saved messages to Redis, (2) wakes up jobs whose retry time has come, (3) every 15 s, rescues stuck jobs.</p></div>
+    <div class="card tone-purple"><h4><span class="emoji">👩‍🍳</span> Worker (Celery)</h4><p>Takes messages from Redis and runs the job handlers. Records start, heartbeat and finish of each attempt. Also runs the AI-analysis task. You can run many workers.</p></div>
+  </div>
+  <div class="callout baby"><b class="t">🍼 Why so many pieces?</b>Because each piece can break on its own. If the cook faints, the waiter still takes orders. If the ticket rail falls off the wall, the notebook still has every order. Separate pieces = one problem doesn't take down everything.</div>
+</section>
+<!-- ============================== CH 3 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 1 · Chapter 3</div>
+  <h1>The life of one job (the happy path)</h1>
+  <p class="lead">Let's follow one job, a report, from the moment someone asks for it until it is done.</p>
+
+  <div class="flow">
+    <div class="node" style="border-color:#e48bb3;background:var(--pink-bg)"><span class="emoji">🙋</span><b>Request</b>POST /jobs</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#7f9bff;background:var(--blue-bg)"><span class="emoji">💾</span><b>Saved</b>PENDING</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#e3a94a;background:var(--amber-bg)"><span class="emoji">📮</span><b>Published</b>QUEUED</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#a88af0;background:var(--purple-bg)"><span class="emoji">⚙️</span><b>Running</b>RUNNING</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#5cc48c;background:var(--green-bg)"><span class="emoji">🎉</span><b>Done</b>SUCCEEDED</div>
+  </div>
+
+  <ol class="steps">
+    <li><b class="h">Someone submits a job</b>The dashboard (or curl) sends <code>POST /api/v1/jobs</code> with <code>{"job_type": "report", "payload": {"report_type": "job_stats"}}</code>. The API checks it strictly: unknown fields, wrong types or a bad URL get a <b>422</b> error straight away.</li>
+    <li><b class="h">The API saves three rows in ONE transaction</b>A <b>job</b> row (status <span class="pill p-pending">PENDING</span>), an <b>outbox</b> row ("please run this job, attempt 1"), and an <b>audit</b> row ("job created"). Either all three are saved or none are. Then it answers <b>202 Accepted</b> ("got it, I'll do it later") with the job id.</li>
+    <li><b class="h">The dispatcher publishes the message</b>Within ~1 second the dispatcher finds the unpublished outbox row, sends a message to Redis (<code>execute_job(job_id, expected_attempt=1)</code>), marks the row as published and moves the job to <span class="pill p-queued">QUEUED</span>.</li>
+    <li><b class="h">A worker claims the job</b>A Celery worker receives the message. It <b>locks</b> the job's row in PostgreSQL, checks "is this job still waiting, and is this really attempt 1?", then marks it <span class="pill p-running">RUNNING</span> and creates <b>attempt #1</b>.</li>
+    <li><b class="h">The handler does the work</b>The <code>report</code> handler counts jobs by status. While it works, a little <b>heartbeat</b> thread writes "I'm alive" to the database every 5 seconds.</li>
+    <li><b class="h">The worker records success</b>In one transaction: attempt #1 → SUCCEEDED (with duration), the result is saved in <code>job_results</code>, and the job → <span class="pill p-ok">SUCCEEDED</span> with a completion time.</li>
+    <li><b class="h">Everyone can see it</b>The dashboard polls the API every few seconds and shows the green badge, the attempt history, the duration and the result.</li>
+  </ol>
+  <div class="callout baby"><b class="t">🍼 In baby words</b>You ask for something → it's written in the notebook first → a helper sticks a ticket on the rail → a cook grabs the ticket, says "I'm on it!", keeps shouting "still cooking!" → puts the plate out → writes "done" in the notebook.</div>
+  <div class="callout"><b class="t">💡 Why 202 and not 200?</b><b>202 Accepted</b> means "I accepted your request, but the work happens later". The job is not done when the API answers; it is only safely saved.</div>
+
+  <h2>The three sample job types</h2>
+  <div class="grid3">
+    <div class="card"><h4><span class="emoji">🌐</span> api_call</h4><p>Calls an external HTTP API. For safety it only makes <b>real</b> calls to hosts on an allow-list; otherwise it simulates the call. Sends an <code>Idempotency-Key</code> header.</p></div>
+    <div class="card"><h4><span class="emoji">🚚</span> etl</h4><p>"Extract, transform, load": moves a dataset into a table in batches. Each batch is saved separately and can never be saved twice.</p></div>
+    <div class="card"><h4><span class="emoji">📊</span> report</h4><p>Reads job statistics from PostgreSQL and produces a JSON or CSV report. Read-only, so naturally safe to repeat.</p></div>
+  </div>
+  <p class="small muted">Every job type also accepts an optional <code>simulate</code> block (succeed, flaky, fail_transient, fail_permanent, timeout, crash) so you can trigger each failure on purpose for demos and tests.</p>
+</section>
+
+<!-- ============================== CH 4 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 1 · Chapter 4</div>
+  <h1>Job states: the traffic lights</h1>
+  <p class="lead">A job is always in exactly one of eight states, and it can only move along certain arrows. That set of arrows is called the <b>state machine</b>.</p>
+
+  <div class="figure">
+  <svg viewBox="0 0 720 360" width="100%">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7487"/></marker></defs>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="20" y="150" width="110" height="40" rx="20" fill="#eef1f5" stroke="#9aa3b5"/><text x="75" y="175">PENDING</text>
+      <rect x="190" y="150" width="110" height="40" rx="20" fill="#e3e8f2" stroke="#9aa3b5"/><text x="245" y="175">QUEUED</text>
+      <rect x="360" y="150" width="110" height="40" rx="20" fill="#eaf0ff" stroke="#3355d6"/><text x="415" y="175" fill="#3355d6">RUNNING</text>
+      <rect x="570" y="40" width="130" height="40" rx="20" fill="#e4f6ec" stroke="#148a4f"/><text x="635" y="65" fill="#148a4f">SUCCEEDED</text>
+      <rect x="570" y="120" width="130" height="40" rx="20" fill="#fff2dc" stroke="#a15c00"/><text x="635" y="145" fill="#a15c00">RETRY_SCHEDULED</text>
+      <rect x="570" y="200" width="130" height="40" rx="20" fill="#fdeceb" stroke="#c0352b"/><text x="635" y="225" fill="#c0352b">FAILED</text>
+      <rect x="570" y="280" width="130" height="40" rx="20" fill="#fdeceb" stroke="#c0352b"/><text x="635" y="305" fill="#c0352b">DEAD_LETTER</text>
+      <rect x="190" y="290" width="110" height="40" rx="20" fill="#f1f1f1" stroke="#999"/><text x="245" y="315" fill="#777">CANCELLED</text>
+    </g>
+    <g stroke="#6b7487" stroke-width="1.5" fill="none" marker-end="url(#a2)">
+      <path d="M130 170 L188 170"/><path d="M300 170 L358 170"/>
+      <path d="M470 162 C520 120 530 70 568 60"/><path d="M470 165 L568 142"/>
+      <path d="M470 175 L568 218"/><path d="M470 182 C520 230 530 290 568 300"/>
+      <path d="M570 132 C400 60 200 60 85 148"/>
+      <path d="M570 212 C420 250 150 250 80 192"/>
+      <path d="M570 296 C400 360 60 300 70 192"/>
+      <path d="M245 190 L245 288"/><path d="M90 190 L200 295"/><path d="M415 190 L300 300"/>
+      <path d="M260 150 C250 120 110 120 95 148" stroke-dasharray="4 3"/>
+    </g>
+    <g font-size="10" fill="#5d6779" text-anchor="middle">
+      <text x="160" y="162">relay</text><text x="330" y="162">claim</text>
+      <text x="345" y="80">retry is due</text><text x="330" y="245">manual retry</text>
+      <text x="175" y="118">message lost</text><text x="255" y="250">cancel</text>
+    </g>
+  </svg>
+  <div class="cap">Allowed transitions. Anything not drawn (e.g. PENDING → SUCCEEDED, or SUCCEEDED → anything) is refused by the code AND by the database.</div>
+  </div>
+
+  <table>
+    <tr><th style="width:24%">State</th><th>Means</th><th style="width:30%">Baby version</th></tr>
+    <tr><td><span class="pill p-pending">PENDING</span></td><td>Saved; a message is waiting in the outbox to be published.</td><td>Written in the notebook.</td></tr>
+    <tr><td><span class="pill p-queued">QUEUED</span></td><td>Message handed to Redis; waiting for a worker.</td><td>Ticket is on the rail.</td></tr>
+    <tr><td><span class="pill p-running">RUNNING</span></td><td>A worker is executing an attempt right now.</td><td>Cook is cooking.</td></tr>
+    <tr><td><span class="pill p-retry">RETRY_SCHEDULED</span></td><td>Failed with a temporary error; will try again at <code>next_retry_at</code>.</td><td>"Oven broken, back in 2 min."</td></tr>
+    <tr><td><span class="pill p-ok">SUCCEEDED</span></td><td>Finished successfully. Final.</td><td>Plate served.</td></tr>
+    <tr><td><span class="pill p-bad">FAILED</span></td><td>Failed with a permanent error (retrying won't help). A human may retry manually.</td><td>"We don't have that dish."</td></tr>
+    <tr><td><span class="pill p-bad">DEAD_LETTER</span></td><td>Failed with temporary errors too many times; retry budget used up.</td><td>The problem shelf.</td></tr>
+    <tr><td><span class="pill p-cancel">CANCELLED</span></td><td>Stopped on request. Final.</td><td>Customer changed their mind.</td></tr>
+  </table>
+  <div class="callout"><b class="t">💡 Rule: PENDING always means "a message is waiting in the outbox"</b>New jobs, due retries, manual retries and re-dispatches all go back through PENDING. There is only <b>one door</b> into the queue, which makes the system much easier to reason about.</div>
+  <div class="callout warn"><b class="t">⚠️ Enforced twice on purpose</b>The Python code checks every move (<code>recovery/state_machine.py</code>) to give clear errors, and a PostgreSQL <b>trigger</b> checks it again, so even a buggy script cannot write an illegal state. A test makes sure the two lists never drift apart.</div>
+</section>
+
+<!-- ============================== CH 5 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 5</div>
+  <h1>When things go wrong</h1>
+  <p class="lead">Not all failures are equal. The most important decision is: <b>should we try again?</b></p>
+  <div class="callout baby"><b class="t">🍼 Two kinds of "oops"</b>If the oven is <b>temporarily</b> cold, waiting and trying again works. If the customer ordered a dish <b>that doesn't exist</b>, you can try a hundred times and it will never work. Retrying the second kind just wastes time and hides the real problem.</div>
+
+  <div class="grid2">
+    <div class="card tone-amber"><h4><span class="emoji">🌧️</span> Transient (retryable)</h4><p>Network timeout, partner API returned 503, rate limit (429), database connection dropped. <b>Same input may work later.</b> ➜ schedule a retry.</p></div>
+    <div class="card tone-red"><h4><span class="emoji">🧱</span> Permanent (not retryable)</h4><p>Invalid input, partner rejected the request (400/404), configuration error. <b>Same input will always fail.</b> ➜ mark FAILED, ask for analysis.</p></div>
+    <div class="card tone-blue"><h4><span class="emoji">⏱️</span> Timeout</h4><p>The attempt ran longer than allowed. Recorded as <span class="pill p-retry">TIMED_OUT</span> and retried (maybe the machine was just slow).</p></div>
+    <div class="card tone-purple"><h4><span class="emoji">💥</span> Crash</h4><p>The worker process died mid-way (out of memory, killed, power loss). Nobody reports it, so the <b>sweeper</b> must notice (Chapter 7).</p></div>
+  </div>
+
+  <h2>The classifier: how the decision is made</h2>
+  <p>File: <code>src/rescueai/recovery/classifier.py</code>. It looks at the exception (the error object) and answers with an attempt status and "retryable: yes/no", checking these rules <b>in order</b>:</p>
+  <table>
+    <tr><th>#</th><th>If the error is…</th><th>Result</th></tr>
+    <tr><td>1</td><td>A time-limit error (<code>ExecutionTimeoutError</code>, Celery <code>SoftTimeLimitExceeded</code>)</td><td><span class="pill p-retry">TIMED_OUT</span> · retryable</td></tr>
+    <tr><td>2</td><td>One of our own job errors (<code>UpstreamTimeoutError</code>, <code>RateLimitedError</code>, <code>InvalidJobInputError</code>…)</td><td>Whatever the error declares</td></tr>
+    <tr><td>3</td><td>A known temporary library error (<code>TimeoutError</code>, <code>ConnectionError</code>, httpx timeouts, DB disconnects)</td><td><span class="pill p-bad">FAILED</span> · retryable</td></tr>
+    <tr><td>4</td><td>A known permanent error (<code>ValueError</code>, <code>KeyError</code>, validation errors)</td><td><span class="pill p-bad">FAILED</span> · not retryable</td></tr>
+    <tr><td>5</td><td><b>Anything else</b> (unknown)</td><td><span class="pill p-bad">FAILED</span> · <b>not</b> retryable</td></tr>
+  </table>
+  <div class="callout"><b class="t">💡 Why unknown errors are NOT retried</b>An error we've never seen is most likely a <b>bug</b>. Retrying a bug five times only delays the moment a human looks at it. So RescueAI is <b>conservative</b>: unknown ⇒ stop, record, diagnose, let a human decide.</div>
+
+  <h2>What gets recorded for every failed attempt</h2>
+  <div class="kv">
+    <dt>error_type</dt><dd>The exception's class name, e.g. <code>UpstreamUnavailableError</code></dd>
+    <dt>error_message</dt><dd>The message, <b>sanitized</b> (passwords, tokens, emails masked) and cut to 4,000 characters</dd>
+    <dt>stack_trace</dt><dd>Where in the code it happened; sanitized, last 20,000 characters kept; <b>never shown in the API</b></dd>
+    <dt>retryable</dt><dd>The classifier's verdict</dd>
+    <dt>duration_ms</dt><dd>How long the attempt ran</dd>
+    <dt>worker_id</dt><dd>Which machine/process ran it (internal only)</dd>
+  </div>
+</section>
+
+<!-- ============================== CH 6 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 6</div>
+  <h1>Retries, backoff and jitter</h1>
+  <p class="lead">When we decide to retry, two questions remain: <b>how many times?</b> and <b>how long do we wait?</b></p>
+
+  <h2>1 · The retry budget</h2>
+  <p>Every job has <code>max_attempts</code> (default 5, allowed 1–10). Each attempt uses one. When a retryable failure happens and attempts are left, a retry is scheduled. When none are left, the job goes to <span class="pill p-bad">DEAD_LETTER</span>. There is also a <b>hard ceiling of 10 attempts per job, ever</b>, even with manual retries, enforced by a database constraint.</p>
+
+  <h2>2 · Exponential backoff</h2>
+  <div class="callout baby"><b class="t">🍼 Why wait longer each time?</b>If your friend doesn't answer the door, you knock again after 2 seconds, then 4, then 8. You don't bang on the door 100 times a second: that won't help, and it's annoying. A broken server needs <b>time to recover</b>, and hammering it makes things worse.</div>
+  <p>The wait before retry <i>n</i> is <code>min(max_delay, base × 2<sup>n−1</sup>)</code>. With the defaults (base 2 s, max 300 s):</p>
+
+  <div class="figure">
+  <svg viewBox="0 0 720 210" width="100%">
+    <g font-size="11" fill="#5d6779">
+      <line x1="60" y1="170" x2="700" y2="170" stroke="#cfd5df"/>
+      <text x="20" y="174">0 s</text><text x="12" y="34">300 s</text><line x1="60" y1="30" x2="700" y2="30" stroke="#eef1f5"/>
+    </g>
+    <g>
+      <rect x="85" y="169" width="46" height="1" fill="#3355d6"/><rect x="85" y="167" width="46" height="3" fill="#3355d6"/>
+      <rect x="160" y="166" width="46" height="4" fill="#3355d6"/>
+      <rect x="235" y="161" width="46" height="9" fill="#3355d6"/>
+      <rect x="310" y="153" width="46" height="17" fill="#3355d6"/>
+      <rect x="385" y="135" width="46" height="35" fill="#3355d6"/>
+      <rect x="460" y="100" width="46" height="70" fill="#3355d6"/>
+      <rect x="535" y="30" width="46" height="140" fill="#3355d6"/>
+      <rect x="610" y="30" width="46" height="140" fill="#9db0f5"/>
+    </g>
+    <g font-size="11" text-anchor="middle" fill="#18202f">
+      <text x="108" y="160">2s</text><text x="183" y="158">4s</text><text x="258" y="153">8s</text><text x="333" y="145">16s</text>
+      <text x="408" y="127">32s</text><text x="483" y="92">64s</text><text x="558" y="22">128s</text><text x="633" y="22">300s cap</text>
+    </g>
+    <g font-size="10.5" text-anchor="middle" fill="#5d6779">
+      <text x="108" y="188">retry 1</text><text x="183" y="188">2</text><text x="258" y="188">3</text><text x="333" y="188">4</text>
+      <text x="408" y="188">5</text><text x="483" y="188">6</text><text x="558" y="188">7</text><text x="633" y="188">8+</text>
+    </g>
+    <text x="380" y="206" font-size="10" fill="#8a94a6" text-anchor="middle">Upper bound of the wait before each retry (bar heights not to scale above 128 s)</text>
+  </svg>
+  </div>
+
+  <h2>3 · Jitter: a pinch of randomness</h2>
+  <p>Imagine 1,000 jobs all failing at the same second because a partner API went down. Without randomness they would all retry at exactly +2 s, +4 s, +8 s… in giant synchronized waves (the "<b>thundering herd</b>"). RescueAI uses <b>equal jitter</b>: half the delay is fixed, half is random.</p>
+  <pre><span class="c"># recovery/backoff.py (simplified)</span>
+ceiling = min(max_seconds, base_seconds * 2 ** (attempt - 1))
+delay   = ceiling / 2 + random.uniform(0, ceiling / 2)   <span class="c"># between 50% and 100% of the ceiling</span>
+<span class="k">if</span> retry_after: delay = max(delay, min(retry_after, max_seconds))   <span class="c"># honour HTTP Retry-After</span></pre>
+  <div class="callout"><b class="t">💡 Why "equal" jitter and not fully random?</b>Fully random (0 → ceiling) can pick ~0 s and retry instantly. Keeping half fixed guarantees a minimum pause while still spreading the herd.</div>
+
+  <h2>4 · Where retries are scheduled: in the database</h2>
+  <p>A failed attempt sets the job to <span class="pill p-retry">RETRY_SCHEDULED</span> with a <code>next_retry_at</code> timestamp. Every second the dispatcher asks PostgreSQL "which retries are due?" and sends them back through PENDING → outbox → Redis. We deliberately do <b>not</b> use Celery's "run this in 30 s" feature: those delayed messages live only in Redis and would vanish if Redis were wiped.</p>
+
+  <h2>5 · The full decision, in order</h2>
+  <ol class="steps">
+    <li><b class="h">Was cancellation requested?</b> ➜ <span class="pill p-cancel">CANCELLED</span></li>
+    <li><b class="h">Is the error non-retryable?</b> ➜ <span class="pill p-bad">FAILED</span> (+ AI analysis)</li>
+    <li><b class="h">Is the budget used up?</b> ➜ <span class="pill p-bad">DEAD_LETTER</span> (+ AI analysis)</li>
+    <li><b class="h">Otherwise</b> ➜ <span class="pill p-retry">RETRY_SCHEDULED</span> at now + backoff-with-jitter</li>
+  </ol>
+  <p class="small muted">Every decision is also written to <code>recovery_actions</code> with a human-readable reason, e.g. "retryable UpstreamTimeoutError; retry 3/5 in 7.4s".</p>
+</section>
+
+<!-- ============================== CH 7 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 7</div>
+  <h1>Crashes, heartbeats and the sweeper</h1>
+  <p class="lead">An error you can catch is easy. A worker that <b>dies</b> can't tell anyone anything. So how do we notice?</p>
+  <div class="callout baby"><b class="t">🍼 The "I'm still here!" game</b>The cook shouts "still cooking!" every 5 seconds. A supervisor walks by every 15 seconds. If nobody has heard the cook for a whole minute, the supervisor assumes the cook fainted, writes "interrupted" on that order, and gives it to another cook.</div>
+
+  <div class="figure">
+  <svg viewBox="0 0 720 150" width="100%">
+    <line x1="30" y1="70" x2="700" y2="70" stroke="#cfd5df" stroke-width="2"/>
+    <g fill="#3355d6"><circle cx="60" cy="70" r="6"/><circle cx="130" cy="70" r="6"/><circle cx="200" cy="70" r="6"/><circle cx="270" cy="70" r="6"/></g>
+    <g font-size="10.5" text-anchor="middle" fill="#3355d6"><text x="60" y="50">claim</text><text x="130" y="50">♥ 5s</text><text x="200" y="50">♥ 10s</text><text x="270" y="50">♥ 15s</text></g>
+    <text x="320" y="64" font-size="22">💥</text><text x="330" y="100" font-size="10.5" text-anchor="middle" fill="#c0352b">worker dies</text>
+    <rect x="345" y="58" width="270" height="24" rx="6" fill="#fdeceb"/><text x="480" y="74" font-size="10.5" text-anchor="middle" fill="#c0352b">silence… no heartbeats</text>
+    <circle cx="640" cy="70" r="8" fill="#a15c00"/><text x="640" y="50" font-size="10.5" text-anchor="middle" fill="#a15c00">sweeper</text>
+    <text x="640" y="100" font-size="10" text-anchor="middle" fill="#5d6779">stale &gt; 60s</text>
+    <text x="640" y="114" font-size="10" text-anchor="middle" fill="#5d6779">⇒ INTERRUPTED</text>
+    <text x="640" y="128" font-size="10" text-anchor="middle" fill="#5d6779">⇒ retry</text>
+  </svg>
+  </div>
+
+  <h2>The pieces</h2>
+  <div class="grid3">
+    <div class="card tone-blue"><h4>♥ Heartbeat</h4><p>A background thread in the worker updates <code>jobs.heartbeat_at</code> every <code>HEARTBEAT_INTERVAL_SECONDS</code> (5 s), only if this worker still owns the job.</p></div>
+    <div class="card tone-amber"><h4>🧹 Sweeper</h4><p>Part of the dispatcher, every 15 s: finds RUNNING jobs whose heartbeat is older than <code>STALE_RUNNING_AFTER_SECONDS</code> (60 s).</p></div>
+    <div class="card tone-green"><h4>🩹 Recovery</h4><p>Attempt → <span class="pill p-retry">INTERRUPTED</span> (<code>WorkerLost</code>), counted against the budget, then the normal policy: retry or dead-letter.</p></div>
+  </div>
+  <div class="callout"><b class="t">💡 Why count a crash as an attempt?</b>Some jobs crash their worker <b>every</b> time (e.g. they use too much memory). If crashes were free, such a job would loop forever, killing workers. Counting them means it eventually lands in DEAD_LETTER.</div>
+
+  <h2>The tricky case: "slow" isn't "dead"</h2>
+  <p>What if the worker wasn't dead, just frozen for a while (e.g. a long garbage-collection pause), and the sweeper already gave the job to someone else? When the slow worker finally finishes, it tries to record success. Before writing, it checks: <b>"Is the job still RUNNING, is my attempt still RUNNING, and am I still the owner (<code>locked_by</code>)?"</b> If not, it <b>discards its result</b> and logs <code>attempt_ownership_lost</code>. This idea is called <b>fencing</b>.</p>
+
+  <h2>Two more safety nets</h2>
+  <table>
+    <tr><th style="width:28%">Problem</th><th>Safety net</th></tr>
+    <tr><td>Job stuck in QUEUED (message lost, e.g. Redis flushed)</td><td>After <code>STALE_QUEUED_AFTER_SECONDS</code> (10 min) the sweeper sends it back to PENDING with a new outbox row (<code>REDISPATCHED</code>).</td></tr>
+    <tr><td>Handler runs forever</td><td>Cooperative deadline: handlers call <code>ctx.checkpoint()</code>; past the soft limit (60 s) it raises a timeout. Celery's soft limit and a <b>hard limit (90 s)</b> that kills the process are backstops.</td></tr>
+    <tr><td>Cancellation while running</td><td>The heartbeat also reads <code>cancel_requested</code>; the handler stops at its next checkpoint, never in the middle of a write.</td></tr>
+  </table>
+  <div class="callout good"><b class="t">✅ Verified for real</b>In the Docker demo, a job used the <code>crash</code> scenario. The worker process really died (exit code 137). About 20 s later the sweeper marked attempt 1 INTERRUPTED, attempt 2 ran and succeeded, and the ETL load resumed: 10 batches were already loaded and only the other 10 ran.</div>
+</section>
+<!-- ============================== CH 8 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 8</div>
+  <h1>Never doing work twice</h1>
+  <p class="lead">Messages can arrive twice. Workers can crash after doing the work but before saying so. How do we stop the same work from happening twice?</p>
+  <div class="callout baby"><b class="t">🍼 The double ticket</b>Sometimes the same ticket gets printed twice. If two cooks both make the dish, the customer pays twice! So before cooking, each cook checks the notebook: "Has someone already started order #42, attempt 1?" If yes, they throw the duplicate ticket away.</div>
+
+  <h2>Three honest words</h2>
+  <div class="grid3">
+    <div class="card tone-amber"><h4>At-least-once delivery</h4><p>Redis + Celery (with <code>acks_late</code>) promise a message is delivered <b>one or more</b> times. Never zero, sometimes two.</p></div>
+    <div class="card tone-blue"><h4>Idempotent operations</h4><p>Doing it twice has the same effect as doing it once. Example: "set balance to 100" vs "add 100".</p></div>
+    <div class="card tone-red"><h4>No exactly-once</h4><p>No queue can promise exactly-once execution. RescueAI never claims it. It gets <b>effectively-once</b> through the guards below.</p></div>
+  </div>
+
+  <h2>The three guards against duplicate execution</h2>
+  <ol class="steps">
+    <li><b class="h">Row lock + state check</b>The worker runs <code>SELECT … FOR UPDATE</code> on the job (only one transaction can hold it), then checks the job is PENDING or QUEUED. A duplicate arrives to find RUNNING or SUCCEEDED → dropped.</li>
+    <li><b class="h">Attempt fencing (<code>expected_attempt</code>)</b>Every message says which attempt it's for. If the job already moved to attempt 3 and an old "attempt 2" message shows up late, the numbers don't match → dropped as stale.</li>
+    <li><b class="h">A database guarantee</b>A unique index allows at most <b>one RUNNING attempt per job</b>. Even if the code above had a bug, PostgreSQL would refuse the second.</li>
+  </ol>
+
+  <h2>Idempotent business effects</h2>
+  <table>
+    <tr><th style="width:18%">Job</th><th>How a re-run stays safe</th></tr>
+    <tr><td><b>etl</b></td><td>Each batch is written in its own transaction with <code>INSERT … ON CONFLICT (job_id, batch_number) DO NOTHING</code>. A re-run after a crash <b>skips</b> loaded batches; the result reports <code>batches_already_loaded</code>.</td></tr>
+    <tr><td><b>report</b></td><td>Read-only. Its result goes into <code>job_results</code>, whose primary key is the job id, so only one result can ever exist.</td></tr>
+    <tr><td><b>api_call</b></td><td>Sends <code>Idempotency-Key: &lt;job id&gt;</code> so a well-behaved partner API ignores repeated requests. This is the one effect we can't fully control ourselves.</td></tr>
+  </table>
+  <div class="callout warn"><b class="t">⚠️ The unavoidable gap</b>If a worker performs an external side effect (e.g. charges a card on a partner API) and crashes <b>before</b> recording it, the job will run again. Only the partner honouring the idempotency key prevents a double charge. That's true of every queue-based system, and it's why the docs never say "exactly-once".</div>
+
+  <h2>Manual retries are protected too</h2>
+  <p>Two operators click "Retry" at the same moment: the job row is locked, the first request moves it to PENDING, the second sees PENDING and gets <b>409 Conflict</b>. The dashboard also sends <code>expected_attempt_count</code>: "retry only if it still has 3 attempts". So a double-click after the retry already ran and failed again is rejected (<code>stale_state</code>). Tested with 6 simultaneous requests: exactly one 202, five 409s.</p>
+</section>
+
+<!-- ============================== CH 9 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 9</div>
+  <h1>The transactional outbox</h1>
+  <p class="lead">The most famous trick in this project, and a favourite interview topic.</p>
+
+  <h2>The problem: two systems, no shared "save" button</h2>
+  <p>Creating a job needs two things: save it in <b>PostgreSQL</b> and put a message in <b>Redis</b>. They're separate systems, so you can't save both atomically. Whichever order you choose, a crash in between hurts:</p>
+  <div class="grid2">
+    <div class="card tone-red"><h4>Save DB → then send to Redis</h4><p>Crash (or Redis down) in between ⇒ the job is saved but <b>never runs</b>. It sits there forever.</p></div>
+    <div class="card tone-red"><h4>Send to Redis → then save DB</h4><p>Crash in between ⇒ a worker gets a message for a job that <b>doesn't exist</b>, or a DB rollback makes it a ghost.</p></div>
+  </div>
+
+  <h2>The solution: write the message into the database too</h2>
+  <div class="callout baby"><b class="t">🍼 Write it in the notebook first</b>Instead of running to the kitchen, the waiter writes "ticket to send: order #42" on the <b>same page</b> as the order. A helper reads the notebook and sends any ticket not yet sent. If the helper trips, the note is still in the notebook; they'll send it later.</div>
+
+  <div class="figure">
+  <svg viewBox="0 0 720 200" width="100%">
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7487"/></marker></defs>
+    <rect x="10" y="60" width="110" height="60" rx="10" fill="#eaf0ff" stroke="#7f9bff"/><text x="65" y="95" text-anchor="middle" font-weight="700" font-size="12">API</text>
+    <rect x="170" y="20" width="230" height="160" rx="12" fill="#e4f6ec" stroke="#5cc48c" stroke-dasharray="5 3"/>
+    <text x="285" y="40" text-anchor="middle" font-size="11" fill="#148a4f" font-weight="700">ONE database transaction</text>
+    <rect x="190" y="52" width="190" height="34" rx="8" fill="#fff" stroke="#bfe8cf"/><text x="285" y="74" text-anchor="middle" font-size="11">jobs  (PENDING)</text>
+    <rect x="190" y="94" width="190" height="34" rx="8" fill="#fff" stroke="#bfe8cf"/><text x="285" y="116" text-anchor="middle" font-size="11">outbox_events (unpublished)</text>
+    <rect x="190" y="136" width="190" height="34" rx="8" fill="#fff" stroke="#bfe8cf"/><text x="285" y="158" text-anchor="middle" font-size="11">audit_events</text>
+    <rect x="450" y="90" width="110" height="50" rx="10" fill="#fff2dc" stroke="#e3a94a"/><text x="505" y="120" text-anchor="middle" font-weight="700" font-size="12">Dispatcher</text>
+    <rect x="600" y="90" width="110" height="50" rx="10" fill="#fdeceb" stroke="#ec8c84"/><text x="655" y="120" text-anchor="middle" font-weight="700" font-size="12">Redis</text>
+    <g stroke="#6b7487" stroke-width="1.5" fill="none" marker-end="url(#a3)"><path d="M120 90 L168 90"/><path d="M382 111 L448 113"/><path d="M560 115 L598 115"/></g>
+    <text x="415" y="104" font-size="10" fill="#5d6779">read</text><text x="563" y="108" font-size="10" fill="#5d6779">send</text>
+  </svg>
+  </div>
+
+  <ol class="steps">
+    <li><b class="h">API: one transaction</b>Insert the job, the outbox row and the audit row. Commit. Now the job exists <b>and</b> is guaranteed to be published eventually, or nothing exists at all.</li>
+    <li><b class="h">Dispatcher: claim rows</b><code>SELECT … FROM outbox_events WHERE published_at IS NULL ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED</code>. "SKIP LOCKED" lets several dispatchers share the work without grabbing the same row.</li>
+    <li><b class="h">Publish, then mark</b>Send each message to Redis, then set <code>published_at</code> and move the job to QUEUED. If Redis is down: <code>publish_attempts</code> +1, <code>last_error</code> saved, try again next second.</li>
+  </ol>
+  <div class="callout"><b class="t">💡 Why "publish then mark" and not the reverse?</b>If the dispatcher crashes after publishing but before marking, the message is sent <b>again</b>: a harmless duplicate (Chapter 8's guards drop it). The reverse order could <b>lose</b> messages. Duplicates are fixable; losses are not.</div>
+  <div class="callout good"><b class="t">✅ Practical bonus</b>Because creating a job only touches PostgreSQL, the API keeps accepting jobs even while Redis is down. They wait in the outbox and flow out when Redis comes back. The health endpoint reports "degraded" meanwhile.</div>
+</section>
+
+<!-- ============================== CH 10 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 10</div>
+  <h1>The AI doctor</h1>
+  <p class="lead">When a job ends in FAILED or DEAD_LETTER, RescueAI asks an AI model to read the history and write a diagnosis. Carefully.</p>
+  <div class="callout baby"><b class="t">🍼 A doctor who only writes notes</b>The AI is like a doctor who looks at the chart and writes "probably the flu; suggest rest". The doctor is <b>not allowed</b> to give medicine or operate. A nurse (a human with a key) decides what to do, and the hospital rules still apply. If the doctor is away, a simple checklist gives a basic diagnosis instead.</div>
+
+  <h2>The flow</h2>
+  <div class="flow">
+    <div class="node" style="border-color:#ec8c84;background:var(--red-bg)"><span class="emoji">🪦</span><b>Job fails</b>FAILED / DEAD_LETTER</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#e3a94a;background:var(--amber-bg)"><span class="emoji">📮</span><b>Outbox</b>analysis requested</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#5bb9c0;background:var(--teal-bg)"><span class="emoji">🧼</span><b>Sanitize</b>build safe context</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#a88af0;background:var(--purple-bg)"><span class="emoji">🤖</span><b>Ask LLM</b>or fallback</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#7f9bff;background:var(--blue-bg)"><span class="emoji">🛡️</span><b>Validate</b>+ safety rules</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#5cc48c;background:var(--green-bg)"><span class="emoji">🗂️</span><b>Store</b>failure_analyses</div>
+  </div>
+  <p>It runs as its <b>own Celery task</b>, so a slow AI can never hold up normal job processing. It can also be requested by hand: <code>POST /jobs/{id}/analyze</code> (repeat requests within 60 s are merged).</p>
+
+  <h2>What the AI receives (and what it never receives)</h2>
+  <div class="grid2">
+    <div class="card tone-green"><h4>✅ Sent</h4><ul><li>Job type, status, attempts used / allowed</li><li>Each attempt: status, error type, <b>sanitized</b> message, duration</li><li>The tail of the latest sanitized stack trace</li><li>Payload <b>field names</b>, the URL <b>host</b> only, a few safe settings</li><li>Recovery decisions already taken</li></ul></div>
+    <div class="card tone-red"><h4>🚫 Never sent</h4><ul><li>Payload <b>values</b> (could be customer data)</li><li>URL paths and query strings (could hold tokens)</li><li>Idempotency keys, correlation ids, worker names</li><li>Anything matching a secret pattern: passwords, API keys, JWTs, emails, card numbers</li></ul></div>
+  </div>
+  <p>The context is also <b>size-limited</b> (<code>AI_MAX_INPUT_CHARS</code>, default 12,000): it shrinks traces first, then older attempts, until it fits.</p>
+
+  <h2>What the AI must answer: a strict form</h2>
+  <table>
+    <tr><th style="width:28%">Field</th><th>Rules</th></tr>
+    <tr><td><code>category</code></td><td>One of 10 fixed values: network_timeout, upstream_unavailable, rate_limited, invalid_input, configuration_error, execution_timeout, worker_interrupted, dependency_failure, code_defect, unknown</td></tr>
+    <tr><td><code>probable_root_cause</code></td><td>Text, 1–1,000 characters, re-sanitized</td></tr>
+    <tr><td><code>evidence</code></td><td>1–8 short facts, each ≤ 300 characters</td></tr>
+    <tr><td><code>recommended_action</code></td><td>One of 7 fixed values: retry, retry_later, fix_input_and_resubmit, check_dependency, fix_configuration, escalate_to_human, no_action</td></tr>
+    <tr><td><code>confidence</code></td><td>Number 0–1. Shown as "a subjective estimate, not a calibrated probability"</td></tr>
+    <tr><td><code>requires_human_approval</code></td><td>true / false; the app can only make this <b>stricter</b></td></tr>
+  </table>
+  <p>OpenAI's "Structured Outputs" is asked to follow this JSON schema, and then <b>Pydantic re-checks everything</b> anyway. Extra fields like <code>"sql": "DROP TABLE jobs"</code>, unknown actions like <code>"run_shell_command"</code>, out-of-range numbers or plain text all make the answer <b>rejected</b>, and the fallback is used instead.</p>
+</section>
+
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 10 (continued)</div>
+  <h1>The AI doctor's safety rules</h1>
+
+  <h2>The app's safety policy (applied to every diagnosis)</h2>
+  <p><code>requires_human_approval</code> is forced to <b>true</b> when any of these hold:</p>
+  <ul>
+    <li>The action isn't low-risk (only <code>retry</code>, <code>retry_later</code>, <code>no_action</code> count as low-risk).</li>
+    <li>The category is <code>code_defect</code>, <code>unknown</code> or <code>configuration_error</code>.</li>
+    <li>Confidence is below 0.6.</li>
+    <li>The AI says "retry" but the deterministic engine said the error is <b>not retryable</b>. That disagreement is exactly what a human should review.</li>
+  </ul>
+
+  <h2>When the AI isn't available: the fallback</h2>
+  <p>A rule book (<code>ai/fallback.py</code>) maps the last error type to a diagnosis, e.g. <code>UpstreamUnavailableError</code> → <i>upstream_unavailable / check_dependency</i>, <code>InvalidJobInputError</code> → <i>invalid_input / fix_input_and_resubmit</i>. It's free, instant and predictable. The stored row records <b>why</b> the fallback was used:</p>
+  <div class="grid3">
+    <div class="card tone-gray"><b>ai_disabled</b><br><span class="small muted">no OPENAI_API_KEY</span></div>
+    <div class="card tone-gray"><b>timeout · connection_error · service_error</b><br><span class="small muted">OpenAI slow or down</span></div>
+    <div class="card tone-gray"><b>rate_limited · auth_error · bad_request</b><br><span class="small muted">API refused</span></div>
+    <div class="card tone-gray"><b>invalid_output · output_truncated · refused</b><br><span class="small muted">answer unusable</span></div>
+    <div class="card tone-gray"><b>budget_exhausted</b><br><span class="small muted">daily token budget used</span></div>
+    <div class="card tone-gray"><b>circuit_open · guard_unavailable</b><br><span class="small muted">too many recent failures / Redis down</span></div>
+  </div>
+
+  <h2>Cost and availability guards (in Redis)</h2>
+  <div class="grid2">
+    <div class="card tone-amber"><h4>💰 Daily token budget</h4><p>Counter <code>ai:tokens:YYYYMMDD</code>. Once <code>AI_DAILY_TOKEN_BUDGET</code> is reached, analyses use the fallback until tomorrow. A runaway failure storm can't run up a big bill.</p></div>
+    <div class="card tone-red"><h4>🔌 Circuit breaker</h4><p>After 5 infrastructure failures within 2 minutes, stop calling OpenAI for 60 s. Like a fuse: when the line is broken, stop pushing current through it.</p></div>
+  </div>
+  <p>Other safeguards: the SDK retries at most once; a 30 s timeout; <code>store=False</code> so the provider doesn't keep the data; the database read session is closed <b>before</b> calling the model so no connection is held while waiting; a <code>request_id</code> makes a duplicate analysis message store nothing (and cost nothing).</p>
+
+  <h2>Who decides what? (the most important table)</h2>
+  <table>
+    <tr><th>Decided by code (deterministic)</th><th>Suggested by the AI (advisory)</th></tr>
+    <tr><td>Is it retryable? How long to wait? How many attempts?</td><td>Failure category</td></tr>
+    <tr><td>Dead-lettering, state transitions, locking, idempotency</td><td>Probable root cause + evidence</td></tr>
+    <tr><td>Who may retry or cancel (API keys)</td><td>Recommended action (from a fixed list)</td></tr>
+    <tr><td>Whether human approval is required (can only tighten)</td><td>Confidence estimate</td></tr>
+  </table>
+
+  <h2>Closing the loop: feedback and outcomes</h2>
+  <p>Operators can rate a diagnosis (<b>helpful / not helpful / incorrect</b>). If someone retries "per analysis" (<code>analysis_id</code> in the retry request), the analysis records <code>action_attempted = true</code>, and when the job finishes, <code>job_recovered = true/false</code>. Over time, that tells you whether the AI's advice actually works.</p>
+</section>
+
+<!-- ============================== CH 11 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 2 · Chapter 11</div>
+  <h1>Humans in the loop: retry, cancel, auth</h1>
+
+  <h2>Manual retry</h2>
+  <p>Only <span class="pill p-bad">FAILED</span> or <span class="pill p-bad">DEAD_LETTER</span> jobs can be retried by hand. A manual retry:</p>
+  <ul>
+    <li>grants <code>MANUAL_RETRY_EXTRA_ATTEMPTS</code> (default 3) more attempts, but never beyond the hard ceiling of <b>10</b>;</li>
+    <li>clears the completion time and sends the job back through PENDING → outbox (the normal path, no shortcuts);</li>
+    <li>records a <code>MANUAL_RETRY</code> recovery action and an audit event with <b>who</b> did it;</li>
+    <li>optionally links an <code>analysis_id</code> (outcome tracking) and checks <code>expected_attempt_count</code> (stale-click protection).</li>
+  </ul>
+
+  <h2>Cancel</h2>
+  <table>
+    <tr><th style="width:30%">Job is…</th><th>What cancel does</th><th style="width:12%">HTTP</th></tr>
+    <tr><td>PENDING · QUEUED · RETRY_SCHEDULED</td><td>Cancelled immediately. A message already on its way is dropped by the worker.</td><td>202</td></tr>
+    <tr><td>RUNNING</td><td>Sets <code>cancel_requested</code>; the handler stops at its next safe checkpoint.</td><td>202</td></tr>
+    <tr><td>Already CANCELLED (or cancel already requested)</td><td>Nothing new happens: safe to repeat.</td><td>200</td></tr>
+    <tr><td>SUCCEEDED · FAILED · DEAD_LETTER</td><td>Refused.</td><td>409</td></tr>
+  </table>
+
+  <h2>Authentication: who may press the buttons</h2>
+  <div class="callout baby"><b class="t">🍼 A key for the staff door</b>Anyone can look through the restaurant window (read the jobs). Only staff with a key can change things (retry, cancel, analyze, give feedback). Each key has a name, so the notebook records who did what.</div>
+  <ul>
+    <li>Keys come from <code>OPERATOR_API_KEYS="alice:&lt;key&gt;,ci-bot:&lt;key&gt;"</code> (each key ≥ 16 characters) and are sent in the <code>X-API-Key</code> header.</li>
+    <li>Keys are compared in <b>constant time</b> (<code>hmac.compare_digest</code>), checking all keys, so response timing can't leak which key was close.</li>
+    <li>No key configured? Privileged endpoints are open <b>only</b> in <code>local</code>/<code>test</code> (recorded as ANONYMOUS). In <code>production</code> they refuse with <b>503 auth_not_configured</b> rather than run unprotected.</li>
+    <li>Missing or wrong key ⇒ <b>401</b> with <code>WWW-Authenticate: ApiKey</code>. Reads stay public.</li>
+    <li>The dashboard stores the key in <b>sessionStorage</b> (gone when the tab closes) and calls <code>/auth/whoami</code> to show "Operator: alice" or "Read-only".</li>
+  </ul>
+</section>
+
+<!-- ============================== CH 12 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 12</div>
+  <h1>A tour of the database</h1>
+  <p class="lead">Eight tables. Every one of them exists for a reason.</p>
+  <div class="figure">
+  <svg viewBox="0 0 720 300" width="100%">
+    <g font-size="11">
+      <rect x="275" y="115" width="170" height="70" rx="10" fill="#eaf0ff" stroke="#3355d6" stroke-width="2"/><text x="360" y="142" text-anchor="middle" font-weight="700" font-size="13">jobs</text><text x="360" y="160" text-anchor="middle" fill="#5d6779" font-size="10">status · attempts · lease</text>
+      <rect x="20" y="20" width="170" height="56" rx="10" fill="#fff" stroke="#9aa3b5"/><text x="105" y="44" text-anchor="middle" font-weight="700">job_attempts</text><text x="105" y="61" text-anchor="middle" fill="#5d6779" font-size="10">every execution</text>
+      <rect x="20" y="122" width="170" height="56" rx="10" fill="#fff" stroke="#9aa3b5"/><text x="105" y="146" text-anchor="middle" font-weight="700">recovery_actions</text><text x="105" y="163" text-anchor="middle" fill="#5d6779" font-size="10">every decision</text>
+      <rect x="20" y="224" width="170" height="56" rx="10" fill="#fff" stroke="#9aa3b5"/><text x="105" y="248" text-anchor="middle" font-weight="700">failure_analyses</text><text x="105" y="265" text-anchor="middle" fill="#5d6779" font-size="10">AI / fallback diagnoses</text>
+      <rect x="530" y="20" width="170" height="56" rx="10" fill="#fff" stroke="#9aa3b5"/><text x="615" y="44" text-anchor="middle" font-weight="700">job_results</text><text x="615" y="61" text-anchor="middle" fill="#5d6779" font-size="10">one per succeeded job</text>
+      <rect x="530" y="122" width="170" height="56" rx="10" fill="#fff" stroke="#9aa3b5"/><text x="615" y="146" text-anchor="middle" font-weight="700">etl_batches</text><text x="615" y="163" text-anchor="middle" fill="#5d6779" font-size="10">idempotent sink</text>
+      <rect x="530" y="224" width="170" height="56" rx="10" fill="#fff2dc" stroke="#e3a94a"/><text x="615" y="248" text-anchor="middle" font-weight="700">outbox_events</text><text x="615" y="265" text-anchor="middle" fill="#5d6779" font-size="10">messages to publish</text>
+      <rect x="275" y="234" width="170" height="50" rx="10" fill="#f0eafe" stroke="#a88af0"/><text x="360" y="256" text-anchor="middle" font-weight="700">audit_events</text><text x="360" y="272" text-anchor="middle" fill="#5d6779" font-size="10">append-only log</text>
+    </g>
+    <g stroke="#7d879a" stroke-width="1.4" fill="none">
+      <path d="M275 135 L190 55"/><path d="M275 150 L190 150"/><path d="M275 168 L190 248"/>
+      <path d="M445 135 L530 55"/><path d="M445 150 L530 150"/><path d="M445 168 L530 248" stroke-dasharray="4 3"/>
+      <path d="M105 76 L105 122" stroke-dasharray="3 3"/><path d="M105 178 L105 224" stroke-dasharray="3 3"/>
+    </g>
+    <text x="360" y="105" text-anchor="middle" font-size="10" fill="#5d6779">1 job → many attempts, actions, analyses · solid = foreign key (RESTRICT)</text>
+  </svg>
+  </div>
+  <table>
+    <tr><th style="width:22%">Table</th><th>What's in it · notable rules</th></tr>
+    <tr><td><b>jobs</b></td><td>Type, payload (JSONB), status, <code>attempt_count</code> / <code>max_attempts</code> (1–10), idempotency key (unique), <code>next_retry_at</code>, lease fields (<code>locked_by</code>, <code>heartbeat_at</code>), <code>cancel_requested</code>, <code>version</code>. CHECKs: final states must have <code>completed_at</code>; RETRY_SCHEDULED must have <code>next_retry_at</code>. A trigger enforces the state machine and that attempt_count never decreases.</td></tr>
+    <tr><td><b>job_attempts</b></td><td>One row per execution: number, status, error type/message/trace, retryable, worker, timings. Unique (job, number); at most one RUNNING per job.</td></tr>
+    <tr><td><b>recovery_actions</b></td><td>Every decision: RETRY_SCHEDULED, DEAD_LETTERED, MARKED_FAILED, MANUAL_RETRY, CANCEL_REQUESTED, CANCELLED, INTERRUPTED_RECOVERED, REDISPATCHED, with actor, from/to status and reason.</td></tr>
+    <tr><td><b>failure_analyses</b></td><td>Source (llm/fallback), category, root cause, evidence, action code, confidence, approval flag, model + prompt version + tokens, fallback reason, request id (unique), feedback, outcome.</td></tr>
+    <tr><td><b>job_results</b></td><td>The output of a successful job; primary key = job id (written in the same transaction as SUCCEEDED).</td></tr>
+    <tr><td><b>etl_batches</b></td><td>(job_id, batch_number) primary key, so a batch can only be loaded once.</td></tr>
+    <tr><td><b>outbox_events</b></td><td>event type, payload, <code>published_at</code>, <code>publish_attempts</code>, <code>last_error</code>. Partial index on unpublished rows only.</td></tr>
+    <tr><td><b>audit_events</b></td><td>Who did what, when. UPDATE/DELETE blocked by a trigger: <b>append-only</b>. Never contains payloads.</td></tr>
+  </table>
+  <div class="callout"><b class="t">💡 Design choices worth noticing</b>UUID primary keys · UTC timestamps everywhere · statuses stored as VARCHAR + named CHECK constraints (easier to migrate than native enums) · all foreign keys <b>RESTRICT</b>, so deleting a job can never silently erase its history · partial indexes for the dispatcher's scans · schema changes only via <b>Alembic migrations</b>.</div>
+</section>
+<!-- ============================== CH 13 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 13</div>
+  <h1>The API, endpoint by endpoint</h1>
+  <p class="lead">Base address: <code>/api/v1</code>. Interactive docs at <code>http://localhost:8000/docs</code>. 🔒 = needs <code>X-API-Key</code> when keys are configured.</p>
+  <table>
+    <tr><th style="width:42%">Endpoint</th><th>What it does</th><th style="width:20%">Answers</th></tr>
+    <tr><td><code>POST /jobs</code></td><td>Submit a job (optional idempotency key, max_attempts)</td><td>202 new · 200 replay · 409 · 422 · 413</td></tr>
+    <tr><td><code>GET /jobs</code></td><td>List, newest first. Filters: status, job_type, created_after/before; limit (1–100), offset</td><td>200 · 422</td></tr>
+    <tr><td><code>GET /jobs/{id}</code></td><td>One job with payload and timings</td><td>200 · 404</td></tr>
+    <tr><td><code>GET /jobs/{id}/attempts</code></td><td>Attempt history (no stack traces)</td><td>200 · 404</td></tr>
+    <tr><td><code>GET /jobs/{id}/recovery-actions</code></td><td>Every decision, oldest first</td><td>200 · 404</td></tr>
+    <tr><td><code>GET /jobs/{id}/result</code></td><td>Output of a succeeded job</td><td>200 · 404</td></tr>
+    <tr><td>🔒 <code>POST /jobs/{id}/retry</code></td><td>Manual retry (reason, analysis_id, expected_attempt_count)</td><td>202 · 401 · 409</td></tr>
+    <tr><td>🔒 <code>POST /jobs/{id}/cancel</code></td><td>Cancel now, or request cancellation</td><td>202 · 200 · 409</td></tr>
+    <tr><td>🔒 <code>POST /jobs/{id}/analyze</code></td><td>Queue an AI analysis</td><td>202 · 409</td></tr>
+    <tr><td><code>GET /jobs/{id}/analysis</code> · <code>/analyses</code></td><td>Latest analysis · all analyses</td><td>200 · 404</td></tr>
+    <tr><td>🔒 <code>POST /jobs/{id}/analyses/{aid}/feedback</code></td><td>Rate a diagnosis</td><td>200 · 404</td></tr>
+    <tr><td><code>GET /metrics/summary?window_hours=24</code></td><td>Counts, retries, recovery rate, durations</td><td>200 · 422</td></tr>
+    <tr><td><code>GET /health</code></td><td>API, PostgreSQL and Redis status</td><td>200 · 503</td></tr>
+    <tr><td><code>GET /auth/whoami</code></td><td>Does my key work? Is auth required?</td><td>200 · 401</td></tr>
+  </table>
+
+  <h2>Idempotent job submission</h2>
+  <p>Send an <code>idempotency_key</code> to make "submit" safe to repeat (e.g. your network dropped and you're not sure it went through):</p>
+  <ul>
+    <li>Same key + <b>same</b> request ⇒ the original job, HTTP <b>200</b>, header <code>Idempotent-Replayed: true</code>. No new job.</li>
+    <li>Same key + <b>different</b> request ⇒ <b>409 idempotency_conflict</b>. A key means one specific request.</li>
+  </ul>
+  <p>Under the hood: <code>INSERT … ON CONFLICT (idempotency_key) DO NOTHING</code> plus a SHA-256 fingerprint of (type, payload, max_attempts).</p>
+
+  <h2>One error shape everywhere</h2>
+  <pre>{"error": {"code": "invalid_state",
+           "message": "Only FAILED or DEAD_LETTER jobs can be retried; this job is SUCCEEDED.",
+           "correlation_id": "b5371734d6ae40ae97d08e423bd719db",
+           "details": [ ... only for 422: which field, what's wrong ... ]}}</pre>
+  <p>Validation errors never echo your input back, and unexpected errors become a generic 500 whose cause is only in server logs. Every response carries an <code>X-Correlation-ID</code> header: quote it when reporting a problem, and grep the logs for it.</p>
+
+  <h2>Try it</h2>
+  <pre><span class="c"># a job that fails twice, then recovers on its own</span>
+curl -X POST localhost:8000/api/v1/jobs -H 'content-type: application/json' -d '{
+  "job_type": "api_call", "max_attempts": 4,
+  "payload": {"url": "https://inventory.example.com/sync",
+              "simulate": {"outcome": "flaky", "failures_before_success": 2}}}'
+
+curl localhost:8000/api/v1/jobs/&lt;id&gt;/attempts       <span class="c"># FAILED, FAILED, SUCCEEDED</span>
+curl -X POST localhost:8000/api/v1/jobs/&lt;id&gt;/retry -H 'X-API-Key: &lt;key&gt;'</pre>
+</section>
+
+<!-- ============================== CH 14 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 14</div>
+  <h1>Metrics and the dashboard</h1>
+  <h2>Metric definitions (precise on purpose)</h2>
+  <p>The <b>observation window</b> = jobs <b>created</b> in the last <code>window_hours</code>. Attempts and analyses counted are those belonging to these jobs.</p>
+  <table>
+    <tr><th style="width:28%">Metric</th><th>Exact meaning</th></tr>
+    <tr><td>jobs_by_status</td><td>Current status of each job in the window</td></tr>
+    <tr><td>retries</td><td>Attempts with attempt_number &gt; 1 (each one is a retry)</td></tr>
+    <tr><td>failed_attempts</td><td>Attempts that ended FAILED, TIMED_OUT or INTERRUPTED</td></tr>
+    <tr><td><b>recovery_rate</b></td><td><b>recovered ÷ jobs_with_failures</b>, where jobs_with_failures = jobs in a <b>final</b> state with ≥ 1 failed attempt, and recovered = those that ended SUCCEEDED. Jobs still in flight are excluded from both (their outcome isn't known). <code>null</code> if the denominator is 0. Split into automatic vs manual recoveries.</td></tr>
+    <tr><td>durations</td><td>Successful attempt durations: count, mean, p50, p95, max (ms)</td></tr>
+    <tr><td>failures_by_error_type</td><td>Top 10 error types among failed attempts</td></tr>
+    <tr><td>failure_categories</td><td>Category of the <b>latest</b> analysis per job</td></tr>
+    <tr><td>outbox backlog</td><td><b>Not windowed</b>: unpublished outbox rows now, and the age of the oldest. A growing age means the dispatcher or Redis is down.</td></tr>
+  </table>
+  <div class="callout baby"><b class="t">🍼 p50 and p95</b>Line up all the cooking times from fastest to slowest. <b>p50</b> is the one in the middle (half were faster). <b>p95</b> is near the slow end: 95 out of 100 were faster than this. p95 shows the "bad days" that an average hides.</div>
+
+  <h2>The dashboard (React + TypeScript)</h2>
+  <div class="grid2">
+    <div class="card tone-blue"><h4>📈 Overview</h4><p>Metric tiles (jobs, in flight, retrying, succeeded, failed/dead-lettered, recovery rate, p50/p95, outbox backlog), failures by error type, AI categories, recent jobs. Window switch: 1h / 24h / 7d. Refreshes every 5 s.</p></div>
+    <div class="card tone-green"><h4>📋 Jobs</h4><p>Table with status and type filters, pagination (state kept in the URL so links are shareable), "find by job ID" with validation, empty and error states.</p></div>
+    <div class="card tone-purple"><h4>🔎 Job detail</h4><p>Status, timings, payload, attempt history with errors, recovery timeline, result, AI diagnosis (source, category, evidence, action, confidence bar, approval flag, feedback buttons). Retry · Retry per analysis · Cancel · Analyze.</p></div>
+    <div class="card tone-pink"><h4>🧪 Submit</h4><p>Pick a job type and a failure scenario; see the exact JSON being sent; submit and jump to the job.</p></div>
+  </div>
+  <div class="callout"><b class="t">💡 Honest UI</b>Buttons show success <b>only</b> after a 2xx response. Errors show the server's message and correlation id. Buttons are disabled when the action isn't allowed (e.g. Retry on a running job). The dashboard has <b>no business logic</b>: it just calls the API.</div>
+</section>
+
+<!-- ============================== CH 15 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 15</div>
+  <h1>Security and safety</h1>
+  <table>
+    <tr><th style="width:30%">Risk</th><th>What RescueAI does</th></tr>
+    <tr><td>Secrets in code</td><td>All config from environment variables; secrets are <code>SecretStr</code> (never printed); <code>.env</code> is git-ignored; <code>.env.example</code> has placeholders only.</td></tr>
+    <tr><td>Secrets in logs</td><td>Structured JSON logs (structlog) with a redaction step for sensitive keys; access logs omit query strings; HTTP client libraries are silenced.</td></tr>
+    <tr><td>Secrets inside error text</td><td><code>core/sanitize.py</code> masks URL credentials, bearer tokens, API keys (sk-, ghp_, AKIA…), JWTs, key=value secrets, emails, card-like numbers and long hex blobs before storing or sending to AI.</td></tr>
+    <tr><td>Bad input</td><td>Strict Pydantic models: unknown fields rejected, "500" is not an int, per-job-type payload schemas, URLs must be http(s) without embedded credentials.</td></tr>
+    <tr><td>Huge requests</td><td>Request bodies over 64 KB get 413, even for chunked uploads.</td></tr>
+    <tr><td>SSRF (making our server call internal hosts)</td><td><code>api_call</code> only makes real calls to <code>API_CALL_ALLOWED_HOSTS</code>, never follows redirects; everything else is simulated.</td></tr>
+    <tr><td>Unauthorized recovery actions</td><td>API keys, constant-time comparison, production refuses to run open, every action audited with the operator's name.</td></tr>
+    <tr><td>AI misuse</td><td>Closed vocabularies, strict validation, approval can only tighten, no execution path from model output to actions, no secrets or payload values sent, budget + circuit breaker.</td></tr>
+    <tr><td>Tampering with history</td><td>Audit log is append-only (DB trigger); attempts and actions are never deleted (RESTRICT foreign keys).</td></tr>
+    <tr><td>Infrastructure exposure</td><td>Compose binds PostgreSQL, Redis and the API to 127.0.0.1 only; containers run as a non-root user.</td></tr>
+  </table>
+
+  <h2>Configuration you'll actually touch</h2>
+  <table>
+    <tr><th style="width:38%">Variable</th><th>Default · purpose</th></tr>
+    <tr><td><code>OPENAI_API_KEY</code> / <code>OPENAI_MODEL</code></td><td>unset · gpt-5-mini. Unset ⇒ fallback analyses only</td></tr>
+    <tr><td><code>OPERATOR_API_KEYS</code></td><td>unset · "name:key,…" for privileged endpoints</td></tr>
+    <tr><td><code>DEFAULT_MAX_ATTEMPTS</code></td><td>5 · retry budget for new jobs (1–10)</td></tr>
+    <tr><td><code>RETRY_BASE_DELAY_SECONDS</code> / <code>RETRY_MAX_DELAY_SECONDS</code></td><td>2 / 300 · backoff</td></tr>
+    <tr><td><code>MANUAL_RETRY_EXTRA_ATTEMPTS</code></td><td>3 · attempts per manual retry</td></tr>
+    <tr><td><code>TASK_SOFT_TIME_LIMIT_SECONDS</code> / <code>HARD</code></td><td>60 / 90 · attempt time limits</td></tr>
+    <tr><td><code>HEARTBEAT_INTERVAL_SECONDS</code></td><td>5 · lease renewal</td></tr>
+    <tr><td><code>STALE_RUNNING_AFTER_SECONDS</code></td><td>60 · when a silent worker is presumed dead</td></tr>
+    <tr><td><code>STALE_QUEUED_AFTER_SECONDS</code></td><td>600 · when a queued job is re-dispatched</td></tr>
+    <tr><td><code>AI_DAILY_TOKEN_BUDGET</code></td><td>200,000 · 0 = unlimited</td></tr>
+    <tr><td><code>AI_AUTO_ANALYZE</code></td><td>true · analyze FAILED / DEAD_LETTER automatically</td></tr>
+    <tr><td><code>SIMULATION_ALLOW_CRASH</code></td><td>true · allow the "crash" demo (turn off in production)</td></tr>
+  </table>
+</section>
+
+<!-- ============================== CH 16 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 16</div>
+  <h1>Where the code lives</h1>
+  <p class="lead">A "modular monolith": one Python package, organized in layers. Each layer only talks to the one below it.</p>
+  <div class="figure">
+  <svg viewBox="0 0 720 205" width="100%">
+    <g font-size="12" text-anchor="middle">
+      <rect x="20" y="10" width="680" height="34" rx="8" fill="#fde8f1"/><text x="360" y="32"><tspan font-weight="700">api/</tspan>  routers · auth · error envelope        <tspan font-weight="700">worker/</tspan>  Celery tasks · dispatcher loop</text>
+      <rect x="20" y="52" width="680" height="34" rx="8" fill="#eaf0ff"/><text x="360" y="74"><tspan font-weight="700">services/</tspan>  use-cases that own transactions: job_service · execution · dispatcher · metrics</text>
+      <rect x="20" y="94" width="330" height="34" rx="8" fill="#fff2dc"/><text x="185" y="116"><tspan font-weight="700">recovery/</tspan>  rules (no I/O)</text>
+      <rect x="370" y="94" width="330" height="34" rx="8" fill="#f0eafe"/><text x="535" y="116"><tspan font-weight="700">ai/</tspan>  advisory diagnosis</text>
+      <rect x="20" y="136" width="330" height="34" rx="8" fill="#e4f6ec"/><text x="185" y="158"><tspan font-weight="700">repositories/</tspan>  all SQL</text>
+      <rect x="370" y="136" width="330" height="34" rx="8" fill="#e0f5f6"/><text x="535" y="158"><tspan font-weight="700">jobs/</tspan>  handlers + simulation</text>
+      <rect x="20" y="178" width="680" height="24" rx="6" fill="#eef1f5"/><text x="360" y="194" font-size="10.5"><tspan font-weight="700">db/</tspan> models · enums · sessions      <tspan font-weight="700">core/</tspan> config · logging · sanitize · correlation · redis      <tspan font-weight="700">schemas/</tspan> Pydantic</text>
+    </g>
+  </svg>
+  </div>
+  <table>
+    <tr><th style="width:40%">File</th><th>Read this to understand…</th></tr>
+    <tr><td><code>services/job_service.py</code></td><td>Create (idempotent), retry, cancel, request analysis, feedback</td></tr>
+    <tr><td><code>services/execution.py</code></td><td>Claim → heartbeat → run → finish; duplicate guards; fencing</td></tr>
+    <tr><td><code>services/dispatcher.py</code></td><td>Outbox relay, retry promotion, both sweepers</td></tr>
+    <tr><td><code>recovery/state_machine.py</code></td><td>The allowed transitions</td></tr>
+    <tr><td><code>recovery/classifier.py</code> · <code>policy.py</code> · <code>backoff.py</code></td><td>Retry or not, and when</td></tr>
+    <tr><td><code>jobs/handlers/*.py</code> · <code>jobs/simulation.py</code></td><td>What jobs actually do; fault injection</td></tr>
+    <tr><td><code>ai/service.py</code> · <code>context.py</code> · <code>schemas.py</code> · <code>policy.py</code> · <code>fallback.py</code> · <code>guard.py</code> · <code>client.py</code></td><td>The whole AI path</td></tr>
+    <tr><td><code>worker/celery_app.py</code> · <code>tasks.py</code> · <code>dispatcher.py</code></td><td>Process entry points and Celery reliability settings</td></tr>
+    <tr><td><code>alembic/versions/*</code></td><td>Schema, constraints, triggers</td></tr>
+    <tr><td><code>frontend/src/pages/*</code></td><td>Dashboard screens</td></tr>
+  </table>
+  <div class="callout"><b class="t">💡 The "who commits?" rule</b>Repositories never commit. A service function is one <b>unit of work</b>: it commits once at the end or rolls back everything. That's what makes "job + outbox + audit together, or nothing" possible.</div>
+</section>
+
+<!-- ============================== CH 17 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 17</div>
+  <h1>Running it yourself</h1>
+  <h2>Everything with Docker (easiest)</h2>
+  <pre><span class="c"># 1. configure (set POSTGRES_PASSWORD, and the same value inside DATABASE_URL)</span>
+cp .env.example .env
+<span class="c"># optional: OPENAI_API_KEY=...   OPERATOR_API_KEYS=me:&lt;python -c "import secrets;print(secrets.token_hex(24))"&gt;</span>
+
+<span class="c"># 2. build and start</span>
+docker compose up -d --build
+docker compose ps           <span class="c"># all healthy; "migrate" Exited (0) is expected</span>
+
+<span class="c"># 3. open</span>
+<span class="s">http://localhost:8080</span>      <span class="c"># dashboard</span>
+<span class="s">http://localhost:8000/docs</span>  <span class="c"># API docs</span>
+
+<span class="c"># more workers</span>
+docker compose up -d --scale worker=3</pre>
+  <h2>Start order (handled automatically)</h2>
+  <div class="flow">
+    <div class="node" style="border-color:#5cc48c;background:var(--green-bg)"><b>postgres + redis</b>healthy</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#9aa3b5;background:var(--gray-bg)"><b>migrate</b>alembic upgrade head</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#7f9bff;background:var(--blue-bg)"><b>api · worker · dispatcher</b>start</div><div class="arrow">➜</div>
+    <div class="node" style="border-color:#e48bb3;background:var(--pink-bg)"><b>frontend</b>after api is healthy</div>
+  </div>
+  <h2>Developing on your machine</h2>
+  <pre>uv sync
+docker compose up -d postgres redis
+uv run alembic upgrade head
+uv run uvicorn rescueai.main:create_app --factory --reload
+uv run celery -A rescueai.worker.celery_app:celery_app worker -P solo   <span class="c"># -P solo on Windows</span>
+uv run python -m rescueai.worker.dispatcher
+cd frontend &amp;&amp; npm ci &amp;&amp; npm run dev                                  <span class="c"># :5173, proxies /api</span></pre>
+  <h2>When something looks wrong</h2>
+  <table>
+    <tr><th style="width:32%">Symptom</th><th>Likely cause → fix</th></tr>
+    <tr><td>Jobs stay PENDING</td><td>Dispatcher not running → <code>docker compose logs dispatcher</code>. Nothing is lost; rows wait in the outbox.</td></tr>
+    <tr><td>Jobs stay QUEUED</td><td>No worker → <code>docker compose logs worker</code>. Auto re-dispatch after 10 min.</td></tr>
+    <tr><td>Job stuck RUNNING</td><td>Worker died → the sweeper recovers it after STALE_RUNNING_AFTER_SECONDS.</td></tr>
+    <tr><td>Analyses always "fallback"</td><td>No OPENAI_API_KEY, or see <code>fallback_reason</code>.</td></tr>
+    <tr><td>401 on Retry</td><td>Paste your key into the dashboard header (or send X-API-Key).</td></tr>
+    <tr><td>Windows: local tools hang connecting</td><td>Use <code>127.0.0.1</code> instead of <code>localhost</code>.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== CH 18 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 18</div>
+  <h1>How we know it works: testing</h1>
+  <p class="lead">Last full run: <b>517 backend tests passed (96% coverage)</b>, 15 frontend tests passed, Ruff and strict mypy clean.</p>
+  <div class="grid3">
+    <div class="card tone-green"><h4>🧪 Unit tests</h4><p>No services needed. State machine, classifier, backoff, policy, sanitizer, AI validation and safety rules, OpenAI SDK error mapping (with a fake HTTP transport), auth, body limits.</p></div>
+    <div class="card tone-blue"><h4>🐘 Integration tests</h4><p>A throw-away <b>real PostgreSQL</b> database per run, migrated with the real migration. Execution, retries, crashes, duplicates, outbox, metrics, recovery API, AI service.</p></div>
+    <div class="card tone-purple"><h4>📬 End-to-end</h4><p>A <b>real Celery worker</b> consuming from <b>real Redis</b>, driven by the real dispatcher code. Plus real broker/database outages.</p></div>
+  </div>
+  <div class="callout"><b class="t">💡 Fault injection makes failures reproducible</b>Each scenario uses the <code>simulate</code> block or a controlled fault (a publisher that raises, a sweeper clock moved forward, a crash hook that raises instead of killing the test process, an unreachable port for Redis). So "the worker crashed" is a test you can run 1,000 times, not a hope.</div>
+  <h2>Commands</h2>
+  <pre>uv run ruff check . &amp;&amp; uv run ruff format --check . &amp;&amp; uv run mypy
+uv run pytest                                            <span class="c"># unit</span>
+DATABASE_URL=postgresql+psycopg://rescueai:&lt;pw&gt;@127.0.0.1:5432/rescueai \
+REDIS_URL=redis://127.0.0.1:6379/15 \
+uv run pytest -m "integration or not integration" --cov=rescueai
+cd frontend &amp;&amp; npm test &amp;&amp; npm run build</pre>
+  <p><b>CI</b> (<code>.github/workflows/ci.yml</code>) runs the same checks on every push and pull request, with PostgreSQL and Redis service containers, then builds both Docker images.</p>
+</section>
+
+<!-- ============================== CH 19 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 19</div>
+  <h1>Every failure scenario, in one table</h1>
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:24%">What breaks</th><th>What happens</th><th style="width:26%">Mechanism</th></tr>
+    <tr><td>1</td><td>Worker dies before running</td><td>Message redelivered; if lost, the QUEUED job is re-dispatched</td><td>acks_late · stale-QUEUED sweep</td></tr>
+    <tr><td>2</td><td>Worker dies mid-run</td><td>Attempt INTERRUPTED, retry scheduled; always-crashing jobs dead-letter</td><td>heartbeat · sweeper · budget</td></tr>
+    <tr><td>3</td><td>Work done, crash before recording</td><td>Re-run skips already-done ETL batches</td><td>ON CONFLICT DO NOTHING · Idempotency-Key</td></tr>
+    <tr><td>4</td><td>DB saved, Redis publish fails</td><td>Waits in outbox, published later</td><td>transactional outbox</td></tr>
+    <tr><td>5</td><td>Message delivered twice</td><td>One attempt; duplicate dropped</td><td>row lock · attempt fence · unique index</td></tr>
+    <tr><td>6</td><td>Two people click Retry</td><td>One 202, others 409</td><td>FOR UPDATE · expected_attempt_count</td></tr>
+    <tr><td>7</td><td>Job runs too long</td><td>TIMED_OUT → retried; hard limit kills hung worker</td><td>checkpoints · soft/hard limits</td></tr>
+    <tr><td>8</td><td>PostgreSQL down</td><td>API 503 + Retry-After; worker retries the message later</td><td>error handler · task retry</td></tr>
+    <tr><td>9</td><td>Redis down</td><td>Jobs still accepted; health "degraded"; outbox drains later</td><td>outbox</td></tr>
+    <tr><td>10</td><td>OpenAI slow / wrong / down</td><td>Fallback diagnosis; breaker opens; jobs unaffected</td><td>validation · fallback · guard</td></tr>
+    <tr><td>11</td><td>Permanent error looks temporary</td><td>Unknown errors not retried; budget caps the rest</td><td>conservative classifier · ceiling 10</td></tr>
+    <tr><td>12</td><td>Budget exhausted</td><td>DEAD_LETTER, full history kept, analysis queued</td><td>policy</td></tr>
+    <tr><td>+</td><td>Slow worker "comes back"</td><td>Its late result is discarded</td><td>locked_by fencing</td></tr>
+    <tr><td>+</td><td>Finish transaction fails</td><td>Nothing half-written; sweeper recovers</td><td>single transaction</td></tr>
+  </table>
+  <p class="small muted">Each row has a named test; see <code>docs/RELIABILITY.md</code> for the exact test names.</p>
+</section>
+
+<!-- ============================== CH 20 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 20</div>
+  <h1>Limits and honest caveats</h1>
+  <div class="callout warn"><b class="t">⚠️ What RescueAI does NOT promise</b>Exactly-once execution. Production readiness. Calibrated AI confidence.</div>
+  <ul>
+    <li><b>At-least-once</b>: a crash between an external side effect and the database commit re-runs the attempt; safety then depends on the partner honouring the <code>Idempotency-Key</code>.</li>
+    <li><b>Clock skew</b>: heartbeats compare times from different processes; big clock differences between machines would make the sweeper too eager or too slow.</li>
+    <li><b>Retry precision</b> is limited by the dispatcher poll interval (1 s).</li>
+    <li><b>Job submission is unauthenticated</b> and not rate-limited; idempotency keys are global (not per user).</li>
+    <li><b>API keys are static</b>: no rotation, scopes or roles.</li>
+    <li><b>AI confidence</b> is the model's subjective number; fallback confidences are fixed heuristics.</li>
+    <li><b>Sample jobs are simulated</b> (real HTTP only for allow-listed hosts).</li>
+    <li><b>Dev Compose</b>: Redis has no password (bound to localhost). Tested locally with Docker, not deployed or load-tested.</li>
+  </ul>
+  <h2>Good next steps</h2>
+  <div class="grid2">
+    <div class="card"><h4>🔐 Users &amp; roles</h4><p>Real identities (OIDC), per-user idempotency keys, read vs operator roles.</p></div>
+    <div class="card"><h4>📊 Observability</h4><p>Prometheus metrics + OpenTelemetry traces following the correlation id.</p></div>
+    <div class="card"><h4>⚖️ Fairness</h4><p>Per-tenant queues and rate limits so one noisy customer can't starve others.</p></div>
+    <div class="card"><h4>🧠 Better AI loop</h4><p>Use feedback + outcomes to evaluate prompt versions and calibrate confidence.</p></div>
+  </div>
+</section>
+
+<!-- ============================== CH 21 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 21</div>
+  <h1>Glossary</h1>
+  <table>
+    <tr><th style="width:26%">Word</th><th>Simple meaning</th></tr>
+    <tr><td>Job</td><td>A piece of work to run in the background.</td></tr>
+    <tr><td>Attempt</td><td>One try at running a job.</td></tr>
+    <tr><td>Worker</td><td>A process that runs jobs.</td></tr>
+    <tr><td>Broker / queue</td><td>The waiting line of messages (Redis here).</td></tr>
+    <tr><td>Transaction</td><td>A group of database changes that all happen, or none do.</td></tr>
+    <tr><td>Source of truth</td><td>The one place whose answer wins: PostgreSQL.</td></tr>
+    <tr><td>Transient / permanent error</td><td>"Try again later might work" / "will never work".</td></tr>
+    <tr><td>Retry budget</td><td>How many attempts a job may use (max_attempts).</td></tr>
+    <tr><td>Exponential backoff</td><td>Wait 2, 4, 8, 16… seconds between retries.</td></tr>
+    <tr><td>Jitter</td><td>A bit of randomness so retries don't all happen at once.</td></tr>
+    <tr><td>Dead letter</td><td>Where jobs go after using their whole budget.</td></tr>
+    <tr><td>Heartbeat / lease</td><td>"I'm still working on it", repeated regularly.</td></tr>
+    <tr><td>Sweeper</td><td>Finds jobs whose worker went silent and recovers them.</td></tr>
+    <tr><td>Fencing</td><td>Checking you still own something before writing, so a "zombie" can't overwrite newer work.</td></tr>
+    <tr><td>Idempotent</td><td>Doing it twice = doing it once.</td></tr>
+    <tr><td>Idempotency key</td><td>A label that says "this is the same request as before".</td></tr>
+    <tr><td>At-least-once</td><td>Delivered one or more times, never zero.</td></tr>
+    <tr><td>Transactional outbox</td><td>Saving the message in the same database transaction as the data, then sending it later.</td></tr>
+    <tr><td>FOR UPDATE / SKIP LOCKED</td><td>Lock a row so others wait / let others skip rows already locked.</td></tr>
+    <tr><td>State machine</td><td>The list of allowed status changes.</td></tr>
+    <tr><td>Trigger</td><td>Database code that runs automatically on a change (used to enforce rules).</td></tr>
+    <tr><td>Migration (Alembic)</td><td>A versioned script that changes the database structure.</td></tr>
+    <tr><td>LLM</td><td>Large language model: the AI (OpenAI) here.</td></tr>
+    <tr><td>Structured output</td><td>Asking the AI to answer in a fixed JSON shape.</td></tr>
+    <tr><td>Fallback</td><td>The backup plan when the main one fails (rule-based diagnosis).</td></tr>
+    <tr><td>Circuit breaker</td><td>Stop calling a failing service for a while, like a blown fuse.</td></tr>
+    <tr><td>Correlation ID</td><td>A tracking number that follows one request through all logs.</td></tr>
+    <tr><td>p50 / p95</td><td>The middle value / the value 95% of results are below.</td></tr>
+    <tr><td>Sanitize</td><td>Remove or mask secrets and personal data from text.</td></tr>
+    <tr><td>SSRF</td><td>Tricking a server into calling internal addresses; blocked by the host allow-list.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== CH 22 ============================== -->
+<section class="chapter">
+  <div class="kicker">Part 3 · Chapter 22</div>
+  <h1>Interview cheat-sheet</h1>
+  <div class="callout"><b class="t">🎤 The 30-second pitch</b>"RescueAI runs background jobs and recovers from failures. PostgreSQL is the source of truth and Redis only transports messages, connected by a transactional outbox. A deterministic engine owns every retry decision: classification, exponential backoff with jitter, dead-lettering, and heartbeat-based crash recovery. Duplicates are expected and neutralized with row locks, attempt fencing and idempotent sinks. An LLM only <i>advises</i> on root cause behind strict validation, a safety policy, a budget, a circuit breaker and a rule-based fallback."</div>
+  <div class="qa"><div class="q">Why not just call Redis from the API after saving the job?</div><div class="a">A crash between the two leaves a saved job that never runs. The outbox writes the message in the same transaction; a relay publishes it later. Worst case is a duplicate publish, which consumers ignore.</div></div>
+  <div class="qa"><div class="q">Is this exactly-once?</div><div class="a">No. Delivery is at-least-once. Execution is effectively-once for our idempotent handlers. External effects rely on the upstream honouring an idempotency key.</div></div>
+  <div class="qa"><div class="q">Two workers get the same message. What happens?</div><div class="a">Both try to lock the job row; one wins and moves it to RUNNING. The other sees RUNNING (or a mismatched expected_attempt) and drops the message. A unique partial index backs this up.</div></div>
+  <div class="qa"><div class="q">How do you detect a dead worker?</div><div class="a">Lease + heartbeat. The sweeper treats RUNNING jobs with a stale heartbeat as interrupted and applies the normal policy. A late result from the presumed-dead worker is fenced out by checking locked_by.</div></div>
+  <div class="qa"><div class="q">Why schedule retries in the database instead of Celery countdowns?</div><div class="a">Countdown messages live only in Redis; losing Redis would lose retries. DB scheduling is durable and visible. The cost is ~1 s granularity.</div></div>
+  <div class="qa"><div class="q">Why SKIP LOCKED?</div><div class="a">So several dispatchers can work the same tables in parallel without blocking each other or processing the same row twice.</div></div>
+  <div class="qa"><div class="q">Can the AI trigger a retry?</div><div class="a">No. It returns advice from a closed set. A human with a key acts, and the state machine, budget and ceiling still apply. Tests prove a confident "retry" changes nothing on its own.</div></div>
+  <div class="qa"><div class="q">How is recovery rate defined?</div><div class="a">Final jobs with at least one failed attempt that ended SUCCEEDED, divided by all final jobs with at least one failed attempt. In-flight jobs are excluded from both.</div></div>
+  <div class="qa"><div class="q">What would you change for production?</div><div class="a">Real identity and roles, per-tenant rate limits and queues, metrics/tracing, secret rotation, Redis auth/TLS, and load and chaos testing.</div></div>
+  <p class="muted small" style="margin-top:6mm">Generated from the RescueAI codebase. Source of this guide: <code>docs/guide/guide.html</code> · rebuild with <code>bash docs/guide/build.sh</code>.</p>
+</section>
+
+</body>
+</html>
