@@ -1,0 +1,128 @@
+name: rescueai
+
+# Settings shared by every process built from the application image. Inside the compose network
+# the hosts are the service names, not localhost. Secrets come from .env (never committed).
+x-app-env: &app-env
+  ENVIRONMENT: ${ENVIRONMENT:-local}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rescueai}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-rescueai}
+  REDIS_URL: redis://redis:6379/0
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
+  OPERATOR_API_KEYS: ${OPERATOR_API_KEYS:-}
+  AI_DAILY_TOKEN_BUDGET: ${AI_DAILY_TOKEN_BUDGET:-200000}
+  SIMULATION_ALLOW_CRASH: ${SIMULATION_ALLOW_CRASH:-true}
+  STALE_RUNNING_AFTER_SECONDS: ${STALE_RUNNING_AFTER_SECONDS:-60}
+  API_CALL_ALLOWED_HOSTS: ${API_CALL_ALLOWED_HOSTS:-}
+
+x-app-depends: &app-depends
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rescueai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:-rescueai}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432" # localhost only, never the whole network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # AOF persistence is for convenience only: PostgreSQL, not Redis, is the source of truth.
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # One-shot job: applies database migrations, then exits. Running migrations here (not inside
+  # the API process) means several API replicas can never race to migrate the same database.
+  migrate:
+    build: .
+    image: rescueai:dev
+    command: ["alembic", "upgrade", "head"]
+    environment: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: "no"
+
+  api:
+    build: .
+    image: rescueai:dev
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    depends_on: *app-depends
+    restart: unless-stopped
+
+  # Executes jobs and AI analyses. Scale with: docker compose up -d --scale worker=3
+  worker:
+    build: .
+    image: rescueai:dev
+    command: ["celery", "-A", "rescueai.worker.celery_app:celery_app", "worker",
+              "--loglevel=INFO", "--concurrency=${WORKER_CONCURRENCY:-2}", "-Q", "rescueai"]
+    environment: *app-env
+    depends_on: *app-depends
+    # Give a running job time to finish its current checkpoint on `docker compose stop`.
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A rescueai.worker.celery_app:celery_app inspect ping -d celery@$$HOSTNAME --timeout 5 >/dev/null"]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  # Outbox relay + retry scheduler + stale-job sweeper. Without it jobs stay PENDING (never lost).
+  dispatcher:
+    build: .
+    image: rescueai:dev
+    command: ["python", "-m", "rescueai.worker.dispatcher"]
+    environment: *app-env
+    depends_on: *app-depends
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; from rescueai.worker.dispatcher import is_alive; sys.exit(0 if is_alive() else 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  # Dashboard: static React build served by nginx, which also proxies /api to the API.
+  frontend:
+    build: ./frontend
+    image: rescueai-frontend:dev
+    ports:
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
